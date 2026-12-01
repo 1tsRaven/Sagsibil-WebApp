@@ -1,0 +1,1695 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d10">
+  <meta name="description" content="گفت‌وگو با هوش مصنوعی سگ سیبیل و بازی آنلاین Snake">
+  <title>سگ سیبیل | هوش مصنوعی</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080d10;
+      --bg-soft: #0c1416;
+      --panel: rgba(17, 27, 28, .88);
+      --panel-strong: #111d1d;
+      --panel-hover: #162525;
+      --line: rgba(170, 205, 190, .12);
+      --line-strong: rgba(100, 220, 160, .27);
+      --text: #edf5f0;
+      --muted: #91a69c;
+      --muted-2: #687d74;
+      --green: #39d98a;
+      --green-deep: #1d9e69;
+      --green-soft: rgba(57, 217, 138, .12);
+      --blue: #67b9d1;
+      --gold: #f3c86b;
+      --red: #ff7777;
+      --radius: 22px;
+      --shadow: 0 24px 70px rgba(0, 0, 0, .34);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+      font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body { min-height: 100dvh; overflow-x: hidden; }
+    button, textarea, select { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .ambient { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; background: radial-gradient(ellipse at 18% 0%, rgba(35, 122, 85, .16), transparent 38%), radial-gradient(ellipse at 92% 70%, rgba(38, 100, 112, .09), transparent 38%); }
+    .ambient::before { content: ""; position: absolute; inset: 0; opacity: .20; background-image: linear-gradient(rgba(111, 160, 139, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(111, 160, 139, .045) 1px, transparent 1px); background-size: 46px 46px; mask-image: radial-gradient(ellipse at center, #000 10%, transparent 82%); }
+    .ambient::after { content: ""; position: absolute; width: 440px; height: 440px; border-radius: 50%; left: -180px; top: 45%; background: rgba(30, 120, 80, .07); filter: blur(90px); }
+    .app-shell { position: relative; z-index: 1; width: min(100%, 1120px); min-height: 100dvh; margin: 0 auto; padding: calc(18px + var(--safe-top)) 24px calc(104px + var(--safe-bottom)); }
+    .topbar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); margin-bottom: 34px; }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: var(--green); background: linear-gradient(145deg, rgba(57,217,138,.16), rgba(38,116,91,.12)); border: 1px solid var(--line-strong); box-shadow: inset 0 1px rgba(255,255,255,.06); }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font-size: 16px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; }
+    .brand-sub { margin-top: 3px; color: var(--muted-2); font: 700 9px/1.2 Arial, sans-serif; letter-spacing: 1.8px; direction: ltr; text-align: right; }
+    .service-state { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .state-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted-2); box-shadow: 0 0 0 4px rgba(145,166,156,.08); }
+    .service-state.online .state-dot { background: var(--green); box-shadow: 0 0 0 4px rgba(57,217,138,.10), 0 0 14px rgba(57,217,138,.55); }
+    .service-state.offline .state-dot { background: var(--red); box-shadow: 0 0 0 4px rgba(255,119,119,.09); }
+    .page { display: none; animation: page-in .34s cubic-bezier(.2,.8,.2,1) both; }
+    .page.active { display: block; }
+    @keyframes page-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    .home-intro { max-width: 680px; margin: 54px auto 34px; text-align: center; }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 900; letter-spacing: 2px; direction: ltr; text-transform: uppercase; }
+    .home-intro h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.55; margin: 13px 0 9px; font-weight: 900; letter-spacing: -.8px; }
+    .home-intro p { margin: 0; color: var(--muted); font-size: 13px; line-height: 2; }
+    .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 850px; margin: 0 auto; }
+    .feature-card { position: relative; min-height: 252px; text-align: right; padding: 27px 27px 24px; border-radius: var(--radius); background: linear-gradient(150deg, rgba(22,36,35,.95), rgba(13,23,24,.92)); border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.15); cursor: pointer; overflow: hidden; transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease; }
+    .feature-card::before { content: ""; position: absolute; width: 210px; height: 210px; border-radius: 50%; left: -80px; bottom: -132px; background: var(--glow, rgba(57,217,138,.12)); filter: blur(18px); transition: transform .35s ease; }
+    .feature-card:hover { transform: translateY(-4px); border-color: var(--line-strong); box-shadow: 0 20px 55px rgba(0,0,0,.28); background: linear-gradient(150deg, rgba(24,43,39,.98), rgba(14,26,26,.96)); }
+    .feature-card:hover::before { transform: scale(1.3); }
+    .feature-card:active { transform: scale(.99); }
+    .feature-card.ai { --glow: rgba(57,217,138,.15); }
+    .feature-card.games { --glow: rgba(103,185,209,.17); }
+    .feature-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; }
+    .feature-icon { width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; color: var(--green); background: rgba(57,217,138,.10); border: 1px solid rgba(57,217,138,.19); }
+    .games .feature-icon { color: var(--blue); background: rgba(103,185,209,.10); border-color: rgba(103,185,209,.2); }
+    .feature-icon svg { width: 27px; height: 27px; }
+    .card-arrow { color: var(--muted-2); transition: color .2s, transform .2s; }
+    .feature-card:hover .card-arrow { color: var(--green); transform: translateX(-3px); }
+    .feature-card h2 { position: relative; margin: 22px 0 7px; font-size: 20px; font-weight: 900; }
+    .feature-card p { position: relative; max-width: 310px; margin: 0; color: var(--muted); font-size: 12px; line-height: 2; }
+    .feature-foot { position: absolute; right: 27px; bottom: 23px; display: flex; align-items: center; gap: 7px; color: var(--muted-2); font-size: 10px; font-weight: 700; }
+    .feature-foot .mini-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+    .games .feature-foot .mini-dot { background: var(--blue); }
+    .home-note { margin: 28px auto 0; text-align: center; color: var(--muted-2); font-size: 10px; }
+    .bottom-nav { position: fixed; z-index: 20; bottom: max(14px, var(--safe-bottom)); left: 50%; transform: translateX(-50%); width: min(320px, calc(100% - 34px)); height: 66px; padding: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; border-radius: 19px; border: 1px solid rgba(176,206,190,.13); background: rgba(12,21,21,.91); box-shadow: 0 14px 50px rgba(0,0,0,.42); backdrop-filter: blur(20px); }
+    .nav-button { border: 0; background: transparent; border-radius: 14px; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer; font-size: 12px; font-weight: 800; transition: background .2s, color .2s; }
+    .nav-button svg { width: 19px; height: 19px; }
+    .nav-button.active { color: var(--green); background: rgba(57,217,138,.10); }
+    .nav-button:active { transform: scale(.97); }
+    .subpage-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 0 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+    .head-leading { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .back-button { width: 39px; height: 39px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 13px; color: var(--muted); background: rgba(255,255,255,.035); border: 1px solid var(--line); cursor: pointer; transition: .2s; }
+    .back-button:hover { color: var(--text); border-color: var(--line-strong); }
+    .back-button svg { width: 18px; height: 18px; }
+    .head-title { min-width: 0; }
+    .head-title h2 { margin: 0; font-size: 16px; font-weight: 900; }
+    .head-title p { margin: 4px 0 0; font-size: 10px; color: var(--muted); }
+    .head-actions { display: flex; align-items: center; gap: 9px; }
+    .ghost-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 37px; padding: 0 12px; border-radius: 11px; background: rgba(255,255,255,.035); color: var(--muted); border: 1px solid var(--line); cursor: pointer; font-size: 10px; font-weight: 800; transition: .2s; }
+    .ghost-button:hover { color: var(--text); border-color: var(--line-strong); }
+    .ghost-button svg { width: 14px; height: 14px; }
+    .chat-layout { width: min(100%, 850px); height: min(690px, calc(100dvh - 190px)); min-height: 430px; margin: 0 auto; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 22px; background: rgba(12,21,22,.86); overflow: hidden; box-shadow: var(--shadow); }
+    .messages { flex: 1; min-height: 0; padding: 24px clamp(13px, 4vw, 34px); overflow: auto; display: flex; flex-direction: column; gap: 17px; scroll-behavior: smooth; overscroll-behavior: contain; }
+    .empty-chat { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 9px; padding: 30px 12px; color: var(--muted); }
+    .empty-chat .empty-icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 18px; color: var(--green); background: var(--green-soft); border: 1px solid rgba(57,217,138,.15); }
+    .empty-chat svg { width: 25px; height: 25px; }
+    .empty-chat h3 { margin: 5px 0 0; color: var(--text); font-size: 15px; }
+    .empty-chat p { max-width: 330px; margin: 0; font-size: 11px; line-height: 1.9; }
+    .suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 9px; }
+    .suggestion { border: 1px solid var(--line); background: rgba(255,255,255,.025); color: var(--muted); padding: 8px 11px; border-radius: 12px; cursor: pointer; font-size: 10px; transition: .2s; }
+    .suggestion:hover { border-color: var(--line-strong); color: var(--green); }
+    .message-row { display: flex; width: 100%; animation: message-in .22s ease both; }
+    .message-row.user { justify-content: flex-start; }
+    .message-row.assistant { justify-content: flex-end; }
+    @keyframes message-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .message-bubble { max-width: min(78%, 650px); padding: 13px 15px 10px; border-radius: 17px; font-size: 12px; line-height: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .user .message-bubble { color: #eaf8f0; background: linear-gradient(145deg, rgba(35,111,77,.55), rgba(26,75,60,.55)); border: 1px solid rgba(57,217,138,.14); border-bottom-left-radius: 5px; }
+    .assistant .message-bubble { color: #dce9e2; background: rgba(255,255,255,.045); border: 1px solid var(--line); border-bottom-right-radius: 5px; }
+    .message-meta { margin-top: 5px; color: rgba(160,184,171,.55); font: 9px Arial, sans-serif; }
+    .message-error { border-color: rgba(255,119,119,.25) !important; color: #ffc0c0 !important; }
+    .retry-button { margin-top: 8px; border: 0; background: transparent; color: var(--gold); padding: 0; cursor: pointer; font-size: 10px; text-decoration: underline; }
+    .typing { display: inline-flex; align-items: center; gap: 5px; padding: 13px 16px; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 16px; }
+    .typing span { width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: typing 1s ease-in-out infinite; }
+    .typing span:nth-child(2) { animation-delay: .15s; }.typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes typing { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-4px); } }
+    .composer-wrap { padding: 13px 16px calc(14px + var(--safe-bottom)); border-top: 1px solid var(--line); background: rgba(255,255,255,.012); }
+    .composer { max-width: 760px; display: flex; align-items: flex-end; gap: 10px; margin: 0 auto; padding: 7px 8px 7px 7px; border-radius: 16px; border: 1px solid rgba(172,207,188,.16); background: rgba(255,255,255,.035); transition: border-color .2s, box-shadow .2s; }
+    .composer:focus-within { border-color: rgba(57,217,138,.42); box-shadow: 0 0 0 3px rgba(57,217,138,.055); }
+    .composer textarea { width: 100%; max-height: 130px; min-height: 40px; resize: none; border: 0; outline: 0; background: transparent; color: var(--text); padding: 9px 10px; font-size: 12px; line-height: 1.8; }
+    .composer textarea::placeholder { color: var(--muted-2); }
+    .send-button { width: 41px; height: 41px; flex: 0 0 auto; display: grid; place-items: center; border: 0; border-radius: 12px; color: #07140e; background: linear-gradient(145deg, #51e49a, #2fbd7e); cursor: pointer; transition: .18s; box-shadow: 0 5px 17px rgba(32,183,116,.15); }
+    .send-button:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .send-button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .send-button svg { width: 18px; height: 18px; }
+    .composer-hint { max-width: 760px; margin: 6px auto 0; color: var(--muted-2); font-size: 9px; }
+    .game-menu { width: min(100%, 760px); margin: 0 auto; }
+    .game-hero { position: relative; overflow: hidden; padding: 30px; border-radius: 23px; background: linear-gradient(130deg, rgba(19,54,46,.86), rgba(14,29,33,.93) 65%); border: 1px solid rgba(103,185,209,.19); }
+    .game-hero::after { content: ""; position: absolute; left: -70px; top: -110px; width: 260px; height: 260px; border-radius: 50%; background: rgba(57,217,138,.11); filter: blur(45px); }
+    .game-hero h1 { position: relative; z-index: 1; margin: 10px 0 7px; font-size: 25px; direction: ltr; text-align: right; letter-spacing: 1px; }
+    .game-hero p { position: relative; z-index: 1; max-width: 500px; margin: 0; color: #a7bdb2; font-size: 11px; line-height: 2; }
+    .game-hero .eyebrow { position: relative; z-index: 1; color: #7bdcb1; }
+    .lobby-panel { margin-top: 15px; padding: 20px; border: 1px solid var(--line); border-radius: 19px; background: rgba(15,26,26,.88); }
+    .lobby-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .lobby-title { font-size: 13px; font-weight: 900; }
+    .lobby-description { margin-top: 6px; color: var(--muted); font-size: 10px; }
+    .lobby-status { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border-radius: 30px; background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--muted); font-size: 9px; white-space: nowrap; }
+    .lobby-status.active { color: var(--green); background: var(--green-soft); border-color: rgba(57,217,138,.18); }
+    .lobby-status .state-dot { width: 6px; height: 6px; }
+    .lobby-count { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 15px; padding: 13px 14px; border-radius: 13px; background: rgba(255,255,255,.025); border: 1px solid rgba(255,255,255,.04); }
+    .lobby-count span:first-child { color: var(--muted); font-size: 10px; }
+    .lobby-count strong { font: 900 18px Arial, sans-serif; color: var(--text); direction: ltr; }
+    .primary-button { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 13px; color: #07140e; background: linear-gradient(105deg, #52e49a, #2fbf80); cursor: pointer; font-size: 12px; font-weight: 900; box-shadow: 0 9px 24px rgba(35,177,114,.12); transition: filter .2s, transform .2s; }
+    .primary-button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .primary-button:disabled { cursor: not-allowed; filter: grayscale(.5); opacity: .45; transform: none; }
+    .primary-button svg { width: 18px; height: 18px; }
+    .lobby-footnote { margin: 12px 0 0; text-align: center; color: var(--muted-2); font-size: 9px; line-height: 1.8; }
+    .server-error { margin-top: 12px; padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(255,119,119,.20); background: rgba(255,119,119,.06); color: #ffb6b6; font-size: 10px; line-height: 1.8; }
+    .game-page { position: fixed; z-index: 30; inset: 0; background: #07100f; overflow: hidden; }
+    .game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    .game-hud { position: absolute; z-index: 3; top: max(14px, var(--safe-top)); right: 14px; left: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; pointer-events: none; }
+    .hud-panel { pointer-events: auto; display: flex; align-items: center; gap: 13px; padding: 10px 13px; border-radius: 14px; background: rgba(7,17,16,.78); border: 1px solid rgba(158,205,179,.14); backdrop-filter: blur(12px); box-shadow: 0 6px 25px rgba(0,0,0,.2); }
+    .hud-item { display: flex; flex-direction: column; gap: 3px; }
+    .hud-label { color: var(--muted-2); font-size: 8px; }
+    .hud-value { color: var(--text); font: 900 15px Arial, sans-serif; direction: ltr; }
+    .hud-separator { height: 26px; width: 1px; background: var(--line); }
+    .exit-game { pointer-events: auto; min-height: 39px; padding: 0 13px; border-radius: 12px; background: rgba(7,17,16,.78); border: 1px solid rgba(255,119,119,.22); color: #ffaaaa; cursor: pointer; font-size: 10px; font-weight: 800; backdrop-filter: blur(12px); }
+    .game-hint { position: absolute; z-index: 3; bottom: max(18px, var(--safe-bottom)); left: 50%; transform: translateX(-50%); padding: 9px 13px; border-radius: 12px; color: rgba(221,239,229,.75); background: rgba(7,17,16,.55); border: 1px solid rgba(158,205,179,.10); font-size: 9px; white-space: nowrap; pointer-events: none; }
+    .joystick { position: absolute; z-index: 4; left: 24px; bottom: max(24px, calc(var(--safe-bottom) + 10px)); width: 116px; height: 116px; border-radius: 50%; border: 1px solid rgba(185,224,202,.22); background: rgba(12,34,27,.32); backdrop-filter: blur(4px); display: none; touch-action: none; }
+    .joystick-knob { position: absolute; width: 46px; height: 46px; left: 35px; top: 35px; border-radius: 50%; background: rgba(57,217,138,.36); border: 1px solid rgba(115,236,174,.48); box-shadow: 0 3px 18px rgba(57,217,138,.20); pointer-events: none; }
+    .game-overlay { position: absolute; z-index: 5; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(4,10,9,.62); backdrop-filter: blur(7px); }
+    .overlay-card { width: min(100%, 330px); text-align: center; padding: 24px; border-radius: 19px; border: 1px solid var(--line-strong); background: #101d1b; box-shadow: var(--shadow); }
+    .overlay-card h3 { margin: 0 0 8px; font-size: 17px; }
+    .overlay-card p { margin: 0 0 17px; color: var(--muted); font-size: 10px; line-height: 1.9; }
+    .overlay-card .primary-button { margin-top: 9px; }
+    .overlay-card .ghost-button { width: 100%; margin-top: 8px; }
+    .toast { position: fixed; z-index: 60; bottom: calc(96px + var(--safe-bottom)); left: 50%; transform: translate(-50%, 12px); max-width: calc(100% - 30px); padding: 11px 15px; border-radius: 12px; background: #172622; border: 1px solid var(--line-strong); color: var(--text); font-size: 11px; line-height: 1.7; box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; text-align: center; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) {
+      .app-shell { padding: calc(12px + var(--safe-top)) 15px calc(94px + var(--safe-bottom)); }
+      .topbar { height: 55px; margin-bottom: 18px; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 13px; }
+      .service-state { font-size: 9px; }
+      .home-intro { margin: 34px auto 25px; }
+      .home-intro p { font-size: 11px; }
+      .feature-grid { grid-template-columns: 1fr; gap: 12px; }
+      .feature-card { min-height: 200px; padding: 21px; }
+      .feature-card h2 { margin-top: 16px; font-size: 18px; }
+      .feature-foot { right: 21px; bottom: 18px; }
+      .bottom-nav { bottom: max(10px, var(--safe-bottom)); height: 61px; }
+      .chat-layout { height: calc(100dvh - 160px - var(--safe-top)); min-height: 410px; border-radius: 17px; }
+      .messages { padding: 18px 12px; }
+      .message-bubble { max-width: 88%; font-size: 11px; }
+      .composer-wrap { padding: 10px 10px calc(10px + var(--safe-bottom)); }
+      .game-hero { padding: 23px 20px; }
+      .game-hero h1 { font-size: 22px; }
+      .lobby-panel { padding: 15px; }
+      .hud-panel { padding: 8px 10px; gap: 9px; }
+      .hud-value { font-size: 13px; }
+      .exit-game { min-height: 36px; padding: 0 10px; }
+      .game-hint { bottom: max(13px, var(--safe-bottom)); }
+      .joystick { display: block; }
+    }
+    @media (max-width: 380px) {
+      .home-intro h1 { font-size: 24px; }
+      .feature-card { min-height: 190px; }
+      .head-actions .ghost-button span { display: none; }
+      .hud-panel { gap: 7px; }
+      .hud-label { font-size: 7px; }
+    }
+
+    /* Live online minimap: canvas only, no title or footer text. */
+    .game-minimap {
+      position: absolute; z-index: 4; top: max(14px, var(--safe-top)); left: 14px;
+      width: 154px; height: 116px; overflow: hidden; pointer-events: none;
+      border: 1px solid rgba(200,225,209,.30); border-radius: 12px;
+      background: rgba(31,43,38,.78); box-shadow: 0 8px 26px rgba(0,0,0,.26);
+      backdrop-filter: blur(11px);
+    }
+    .game-minimap canvas { display: block; width: 100%; height: 100%; }
+    @media (max-width: 720px) {
+      .game-minimap { top: max(12px, var(--safe-top)); left: 10px; width: 116px; height: 88px; border-radius: 10px; }
+    }
+    @media (max-height: 620px) {
+      .game-minimap { width: 108px; height: 80px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+
+
+    /* ================================================================
+       SAGSIBIL UI REFRESH — static viewport, ChatGPT-inspired workspace
+       All conversation history remains scrollable INSIDE the message pane;
+       the document itself never scrolls.
+       ================================================================ */
+    :root {
+      --bg: #212121;
+      --bg-soft: #171717;
+      --panel: rgba(45, 45, 45, .96);
+      --panel-strong: #2b2b2b;
+      --panel-hover: #353535;
+      --line: rgba(255, 255, 255, .085);
+      --line-strong: rgba(255, 255, 255, .19);
+      --text: #ececec;
+      --muted: #b4b4b4;
+      --muted-2: #858585;
+      --green: #e7e7e7;
+      --green-deep: #cfcfcf;
+      --green-soft: rgba(255, 255, 255, .075);
+      --blue: #c5c5c5;
+      --gold: #e6d3a6;
+      --radius: 20px;
+      --shadow: 0 18px 55px rgba(0, 0, 0, .28);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      background: var(--bg);
+    }
+    body {
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden !important;
+      position: fixed;
+      inset: 0;
+    }
+    .ambient {
+      background:
+        radial-gradient(ellipse at 50% -18%, rgba(255,255,255,.045), transparent 48%),
+        linear-gradient(180deg, #242424 0%, #212121 54%, #202020 100%);
+    }
+    .ambient::before { display: none; }
+    .ambient::after { display: none; }
+
+    .app-shell {
+      width: min(100%, 1180px);
+      height: 100dvh;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: calc(12px + var(--safe-top)) 28px calc(91px + var(--safe-bottom));
+    }
+    .app-shell.chat-mode {
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+    .app-shell.game-mode { padding: 0; }
+    .topbar {
+      flex: 0 0 56px;
+      height: 56px;
+      margin: 0 0 12px;
+      border-bottom-color: rgba(255,255,255,.075);
+    }
+    .brand-mark {
+      color: #ececec;
+      background: #303030;
+      border-color: rgba(255,255,255,.10);
+      box-shadow: none;
+    }
+    .brand-name { font-size: 15px; }
+    .topbar-actions { display:flex; align-items:center; justify-content:flex-start; gap:10px; min-width:0; }
+    .topbar-actions .ghost-button { min-height:34px; border-radius:999px; padding:0 11px; white-space:nowrap; }
+    .service-state { color: #d0d0d0; font-size: 10px; }
+    .service-state.online .state-dot { background: #b7c8bb; box-shadow: 0 0 0 4px rgba(183,200,187,.08); }
+    .service-state.offline .state-dot { background: #d78c8c; box-shadow: 0 0 0 4px rgba(215,140,140,.08); }
+
+    main {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+    .page { display: none; width: 100%; min-height: 0; overflow: hidden; }
+    .page.active {
+      display: flex;
+      flex-direction: column;
+      animation: workspace-enter .28s cubic-bezier(.2,.75,.25,1) both;
+    }
+    @keyframes workspace-enter {
+      from { opacity: 0; transform: translateY(5px) scale(.997); filter: blur(2px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    /* Home / menu */
+    #homePage {
+      justify-content: center;
+      align-items: stretch;
+      padding: 8px 0 14px;
+    }
+    .home-intro {
+      width: min(100%, 740px);
+      margin: 0 auto 30px;
+      animation: menu-intro .65s cubic-bezier(.2,.75,.25,1) both;
+    }
+    @keyframes menu-intro {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .eyebrow { color: #a7a7a7; letter-spacing: 1.7px; }
+    .home-intro h1 {
+      margin: 12px 0 8px;
+      font-size: clamp(25px, 3.2vw, 36px);
+      font-weight: 750;
+      letter-spacing: -.65px;
+      line-height: 1.45;
+    }
+    .home-intro p { color: #a5a5a5; font-size: 12px; }
+    .feature-grid {
+      width: min(100%, 800px);
+      gap: 14px;
+    }
+    .feature-card {
+      min-height: clamp(190px, 25vh, 225px);
+      padding: 24px;
+      border-radius: 20px;
+      background: #292929;
+      border: 1px solid rgba(255,255,255,.075);
+      box-shadow: 0 8px 26px rgba(0,0,0,.12);
+      transform: none;
+      transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+      animation: menu-card-in .55s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .feature-card:nth-child(1) { animation-delay: .08s; }
+    .feature-card:nth-child(2) { animation-delay: .17s; }
+    @keyframes menu-card-in {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .feature-card::before { opacity: .16; filter: blur(35px); transition: opacity .25s ease; }
+    .feature-card:hover {
+      transform: none;
+      background: #303030;
+      border-color: rgba(255,255,255,.16);
+      box-shadow: 0 12px 32px rgba(0,0,0,.20);
+    }
+    .feature-card:hover::before { opacity: .42; transform: scale(1.08); }
+    .feature-icon {
+      color: #ededed;
+      background: #383838;
+      border: 1px solid rgba(255,255,255,.08);
+      animation: icon-settle .7s ease both;
+    }
+    .games .feature-icon { color: #dedede; background: #383838; border-color: rgba(255,255,255,.08); }
+    @keyframes icon-settle {
+      0% { opacity: 0; transform: scale(.82) rotate(-7deg); }
+      70% { opacity: 1; transform: scale(1.04) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+    .feature-card h2 { font-size: 18px; font-weight: 800; }
+    .feature-card p { color: #adadad; font-size: 11px; }
+    .card-arrow { color: #a0a0a0; }
+    .feature-card:hover .card-arrow { color: #f0f0f0; transform: translateX(-2px); }
+    .feature-foot { color: #929292; }
+    .feature-foot .mini-dot, .games .feature-foot .mini-dot { background: #a6a6a6; }
+    .home-note { color: #858585; font-size: 9px; }
+
+    /* Bottom navigation */
+    .bottom-nav {
+      width: min(300px, calc(100% - 34px));
+      height: 58px;
+      bottom: max(12px, var(--safe-bottom));
+      padding: 5px;
+      border-radius: 17px;
+      background: rgba(42,42,42,.94);
+      border-color: rgba(255,255,255,.10);
+      box-shadow: 0 10px 36px rgba(0,0,0,.34);
+      backdrop-filter: blur(18px);
+    }
+    .nav-button { color: #a4a4a4; font-size: 11px; transition: background .18s ease, color .18s ease; }
+    .nav-button.active { color: #f0f0f0; background: #424242; }
+    .nav-button:active { transform: scale(.985); }
+
+    /* ChatGPT-like conversation workspace */
+    #chatPage { flex: 1 1 auto; height: 100%; }
+    .back-button {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: transparent; border-color: transparent; color: #bdbdbd;
+      transition: background .18s ease, color .18s ease;
+    }
+    .back-button:hover { background: #333; color: #fff; border-color: transparent; }
+    .head-title h2 { font-size: 14px; font-weight: 750; }
+    .head-title p { display: none; }
+    .ghost-button {
+      min-height: 34px; border-radius: 999px; padding: 0 12px;
+      background: transparent; border-color: rgba(255,255,255,.10); color: #bdbdbd;
+    }
+    .ghost-button:hover { background: #333; border-color: rgba(255,255,255,.15); color: #fff; }
+    .chat-layout {
+      flex: 1 1 auto;
+      width: min(100%, 930px);
+      height: auto;
+      min-height: 0;
+      margin: 0 auto;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      overflow: hidden;
+    }
+      flex: 0 0 48px;
+      min-height: 48px;
+      padding: 6px 5px;
+      border-bottom: 1px solid rgba(255,255,255,.055);
+      background: transparent;
+    }
+      width: 29px; height: 29px; border-radius: 50%;
+      color: #ededed; background: #383838; border: 1px solid rgba(255,255,255,.08);
+    }
+      max-width: 175px; min-height: 33px; border-radius: 999px;
+      color: #c4c4c4; background: #2b2b2b; border-color: rgba(255,255,255,.09);
+    }
+    .messages {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 870px;
+      margin: 0 auto;
+      padding: 22px clamp(5px, 2vw, 18px) 25px;
+      gap: 18px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #555 transparent;
+      scroll-behavior: smooth;
+    }
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-thumb { background: #555; border-radius: 10px; }
+    .empty-chat { flex: 1 0 auto; min-height: 190px; justify-content: center; gap: 10px; padding: 20px 10px; }
+    .empty-chat .empty-icon {
+      width: 48px; height: 48px; border-radius: 16px;
+      color: #ededed; background: #333; border-color: rgba(255,255,255,.08);
+      animation: empty-mark 3.8s ease-in-out infinite;
+    }
+    @keyframes empty-mark { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .empty-chat h3 { font-size: 18px; font-weight: 700; }
+    .empty-chat p { color: #a5a5a5; font-size: 11px; }
+    .suggestions { margin-top: 12px; }
+    .suggestion {
+      padding: 9px 13px; border-radius: 999px;
+      background: #2c2c2c; border-color: rgba(255,255,255,.075); color: #c2c2c2;
+      font-size: 10px; transition: background .18s ease, border-color .18s ease, color .18s ease;
+    }
+    .suggestion:hover { background: #383838; border-color: rgba(255,255,255,.15); color: #fff; }
+    .message-row { animation: message-in .18s ease both; }
+    .message-bubble { max-width: min(82%, 720px); font-size: 13px; line-height: 2; }
+    .user .message-bubble {
+      color: #eeeeee; background: #303030;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 19px; border-bottom-left-radius: 19px;
+      padding: 12px 16px 9px;
+    }
+    .assistant .message-bubble {
+      max-width: 100%; padding: 3px 0 5px;
+      color: #e5e5e5; background: transparent;
+      border: 0; border-radius: 0;
+    }
+    .message-meta { color: #858585; font-size: 9px; }
+    .typing { background: #303030; border-color: rgba(255,255,255,.08); }
+    .typing span { background: #d5d5d5; }
+
+    .composer-wrap {
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 13px 0 calc(8px + var(--safe-bottom));
+      border: 0;
+      background: transparent;
+    }
+    .composer {
+      width: 100%;
+      max-width: 820px;
+      min-height: 62px;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 9px 10px 9px 13px;
+      border-radius: 25px;
+      border: 1px solid rgba(255,255,255,.10);
+      background: #303030;
+      box-shadow: 0 5px 20px rgba(0,0,0,.13);
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .composer:focus-within {
+      border-color: rgba(255,255,255,.22);
+      background: #323232;
+      box-shadow: 0 0 0 2px rgba(255,255,255,.025), 0 7px 24px rgba(0,0,0,.16);
+    }
+    .composer textarea {
+      min-height: 42px;
+      max-height: 170px;
+      padding: 10px 4px 8px;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #f0f0f0;
+    }
+    .composer textarea::placeholder { color: #929292; }
+    .send-button {
+      width: 38px; height: 38px; border-radius: 50%;
+      color: #202020; background: #eeeeee;
+      box-shadow: none;
+      transition: background .18s ease, transform .18s ease, opacity .18s ease;
+    }
+    .send-button:hover { background: #fff; filter: none; transform: scale(1.035); }
+    .send-button:disabled { background: #777; color: #292929; }
+    .send-button svg { width: 18px; height: 18px; }
+    .composer-hint { max-width: 820px; margin: 7px auto 0; text-align: center; color: #777; font-size: 9px; }
+
+    /* Games menu follows the same quiet, fixed workspace */
+    #gamesPage { justify-content: center; }
+    .game-menu { width: min(100%, 760px); }
+    .game-hero {
+      padding: 25px 28px;
+      border-radius: 20px;
+      background: #292929;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .game-hero::after { opacity: .14; filter: blur(55px); }
+    .game-hero .eyebrow { color: #aaa; }
+    .game-hero p { color: #b4b4b4; }
+    .lobby-panel { background: #292929; border-color: rgba(255,255,255,.08); border-radius: 18px; }
+    .lobby-count { background: #303030; border-color: rgba(255,255,255,.06); }
+    .lobby-status.active { color: #e7e7e7; background: #383838; border-color: rgba(255,255,255,.1); }
+    .primary-button {
+      color: #202020; background: #ededed;
+      box-shadow: none; border-radius: 13px;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .primary-button:hover { background: #fff; filter: none; transform: translateY(-1px); }
+    .primary-button:disabled { background: #777; color: #333; }
+    .lobby-footnote { color: #888; }
+
+    /* Responsive fixed-layout sizing */
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: calc(9px + var(--safe-top)) 15px calc(82px + var(--safe-bottom));
+      }
+      .app-shell.chat-mode { padding-bottom: calc(78px + var(--safe-bottom)); }
+      .topbar { flex-basis: 49px; height: 49px; margin-bottom: 7px; }
+      .topbar-actions { gap:6px; }
+      .topbar-actions .service-state { gap:5px; font-size:9px; }
+      .topbar-actions .ghost-button { min-height:32px; padding:0 9px; font-size:9px; }
+      .home-intro { margin: 0 auto 20px; }
+      .home-intro h1 { font-size: clamp(22px, 6vw, 29px); }
+      .home-intro p { font-size: 10px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .feature-card { min-height: clamp(168px, 24vh, 205px); padding: 16px; border-radius: 17px; }
+      .feature-icon { width: 44px; height: 44px; border-radius: 14px; }
+      .feature-icon svg { width: 23px; height: 23px; }
+      .feature-card h2 { margin: 14px 0 6px; font-size: 15px; }
+      .feature-card p { font-size: 9px; line-height: 1.9; }
+      .feature-foot { right: 16px; bottom: 14px; font-size: 8px; }
+      .home-note { margin-top: 17px; }
+      .bottom-nav { height: 55px; bottom: max(9px, var(--safe-bottom)); }
+      .head-title h2 { font-size: 13px; }
+      .chat-layout { width: 100%; }
+      .messages { padding: 16px 4px 18px; gap: 14px; }
+      .message-bubble { max-width: 88%; font-size: 12px; }
+      .assistant .message-bubble { max-width: 100%; }
+      .empty-chat { min-height: 165px; }
+      .empty-chat h3 { font-size: 16px; }
+      .composer-wrap { padding: 9px 0 calc(5px + var(--safe-bottom)); }
+      .composer { min-height: 57px; padding: 7px 8px 7px 11px; border-radius: 22px; }
+      .composer textarea { min-height: 40px; font-size: 12px; }
+      .send-button { width: 37px; height: 37px; }
+      .composer-hint { margin-top: 5px; font-size: 8px; }
+      .game-hero { padding: 20px 18px; }
+      .game-hero h1 { font-size: 20px; }
+      .game-hero p { font-size: 10px; }
+      .lobby-panel { margin-top: 10px; padding: 13px; }
+      .lobby-count { margin: 12px 0; padding: 10px 12px; }
+    }
+    @media (max-width: 390px) {
+      .app-shell { padding-inline: 11px; }
+      .feature-card { min-height: 158px; padding: 13px; }
+      .feature-card h2 { font-size: 14px; }
+      .feature-card p { font-size: 8.5px; }
+      .feature-foot { right: 13px; bottom: 12px; font-size: 7px; }
+      .topbar-actions .ghost-button { width:36px; padding:0; justify-content:center; }
+      .topbar-actions .ghost-button span { display:none; }
+    }
+    @media (max-height: 700px) {
+      .app-shell { padding-top: calc(7px + var(--safe-top)); }
+      .topbar { flex-basis: 46px; height: 46px; margin-bottom: 4px; }
+      #homePage { padding-top: 2px; padding-bottom: 3px; }
+      .home-intro { margin-bottom: 13px; }
+      .home-intro h1 { margin: 7px 0 4px; font-size: clamp(21px, 4vw, 28px); }
+      .home-intro p { font-size: 9px; }
+      .feature-card { min-height: 145px; padding: 14px; }
+      .feature-card h2 { margin-top: 10px; }
+      .feature-foot { bottom: 10px; }
+      .home-note { margin-top: 9px; }
+      .bottom-nav { height: 51px; }
+      .empty-chat { min-height: 125px; }
+      .composer-wrap { padding-top: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .home-intro, .feature-card, .feature-icon, .empty-chat .empty-icon { animation: none !important; }
+      .page.active { animation: none !important; }
+    }
+
+
+    @media (max-height: 700px) {
+      .game-hero { padding: 14px 15px; border-radius: 16px; }
+      .game-hero h1 { margin: 4px 0 5px; font-size: 17px; }
+      .game-hero p { font-size: 8.5px; line-height: 1.7; }
+      .lobby-panel { margin-top: 7px; padding: 9px; border-radius: 14px; }
+      .lobby-title { font-size: 11px; }
+      .lobby-description { margin-top: 3px; font-size: 8px; }
+      .lobby-status { padding: 5px 8px; font-size: 8px; }
+      .lobby-count { margin: 7px 0; padding: 7px 9px; }
+      .lobby-count span:first-child { font-size: 8px; }
+      .lobby-count strong { font-size: 15px; }
+      #lobbyActionButton { min-height: 39px; font-size: 10px; }
+      .lobby-footnote { margin-top: 7px; font-size: 8px; }
+    }
+    @media (max-width: 390px) and (max-height: 620px) {
+      .app-shell { padding-inline: 9px; }
+      .game-hero { padding: 12px; }
+      .lobby-panel { padding: 8px; }
+      .lobby-footnote { line-height: 1.5; }
+    }
+
+
+    .page.page-leaving { animation: workspace-exit .12s ease-in both; pointer-events: none; }
+    @keyframes workspace-exit { to { opacity: 0; transform: translateY(-4px) scale(.998); filter: blur(2px); } }
+
+
+    /* Higher-contrast typography and game account identity */
+    :root {
+      --text: #fafafa;
+      --muted: #d0d0d0;
+      --muted-2: #a8a8a8;
+      --green: #9af0b4;
+      --green-deep: #50c77c;
+      --green-soft: rgba(91, 220, 137, .18);
+      --line: rgba(255,255,255,.16);
+      --line-strong: rgba(255,255,255,.32);
+    }
+    .brand-sub { color: #b6b6b6; }
+    .service-state { color: #d0d0d0; }
+    .ghost-button { color: #e0e0e0; border-color: #666; }
+    .ghost-button:hover { color: #fff; background: #414141; border-color: #999; }
+    .composer { background: #292929; border-color: #777; }
+    .composer:focus-within { border-color: #b6b6b6; background: #303030; box-shadow: 0 0 0 2px rgba(255,255,255,.09), 0 7px 24px rgba(0,0,0,.2); }
+    .composer textarea { color: #fff; }
+    .composer textarea::placeholder { color: #b5b5b5; opacity: 1; }
+    .composer-hint { color: #aaa; }
+    .message-bubble { color: #f5f5f5; }
+    .message-row.user .message-bubble { background: #393939; border: 1px solid #5b5b5b; }
+    .message-row.assistant .message-bubble { background: #242424; border: 1px solid rgba(255,255,255,.11); }
+    .empty-chat p { color: #c4c4c4; }
+    .suggestion { color: #eee; background: #303030; border-color: #666; }
+    .suggestion:hover { color: #fff; background: #424242; border-color: #aaa; }
+    .nav-button { color: #d0d0d0; }
+    .nav-button.active { color: #fff; background: #454545; box-shadow: inset 0 0 0 1px #777; }
+    .lobby-description, .lobby-count span:first-child, .lobby-footnote { color: #c3c3c3; }
+    .lobby-status { color: #eee; border-color: #666; }
+    .lobby-status.active { color: #baffcc; background: #21432d; border-color: #4f9866; }
+    .lobby-count { border-color: #555; }
+    .primary-button { background: #baffcb; color: #102017; }
+    .primary-button:hover { background: #d1ffdc; }
+    .primary-button:disabled { background: #676767; color: #f0f0f0; opacity: .76; }
+    .telegram-login-button:hover { filter:brightness(1.12); transform:translateY(-1px); }
+    /* Compact player name: one unobtrusive row instead of a large card. */
+    .player-name-panel { display:block; margin:8px 0 7px; padding:0; border:0; border-radius:0; background:transparent; }
+    .player-name-panel label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .player-name-row { display:flex; align-items:center; gap:6px; }
+    .player-name-row input { flex:1 1 auto; min-width:0; height:36px; padding:0 10px; border:1px solid #666; border-radius:9px; outline:none; background:#303030; color:#fff; font-size:11px; }
+    .player-name-row input::placeholder { color:#b8b8b8; }
+    .player-name-row input:focus { border-color:#d0d0d0; box-shadow:0 0 0 2px rgba(255,255,255,.08); }
+    .player-name-row button { flex:0 0 auto; min-width:54px; height:36px; padding:0 11px; border:1px solid #d4f6dd; border-radius:9px; background:#b5edc5; color:#183321; font-size:10px; font-weight:900; cursor:pointer; }
+    .player-name-row button:hover { background:#d0f7da; }
+    .player-name-help,.saved-player-name { display:none !important; }
+    @media (max-width: 520px) { .player-name-row { flex-direction:row; } .player-name-row button { min-height:36px; } }
+
+
+    /* Balanced graphite theme: charcoal background, mid-gray surfaces, clear text. */
+    :root {
+      --bg:#2b2b2b; --bg-soft:#323232; --panel:#383838; --panel-strong:#404040;
+      --panel-hover:#494949; --text:#f4f4f4; --muted:#d0d0d0; --muted-2:#ababab;
+      --line:rgba(255,255,255,.15); --line-strong:rgba(255,255,255,.32);
+      --green:#a8efbd; --green-deep:#65c985; --green-soft:rgba(110,210,145,.16);
+    }
+    body { background:#2b2b2b; }
+    .ambient { background:linear-gradient(180deg,#303030 0%,#2b2b2b 58%,#292929 100%); }
+    .topbar { border-bottom-color:rgba(255,255,255,.14); }
+    .chat-layout { background:transparent; border-color:#484848; box-shadow:0 14px 38px rgba(0,0,0,.20); }
+    .message-row.user .message-bubble { background:#414141; border-color:#5d5d5d; color:#fff; }
+    .message-row.assistant .message-bubble { background:#333333; border-color:#4a4a4a; color:#f4f4f4; }
+    .composer { background:#3b3b3b; border-color:#686868; }
+    .composer:focus-within { background:#414141; border-color:#bdbdbd; box-shadow:0 0 0 2px rgba(255,255,255,.09),0 8px 22px rgba(0,0,0,.20); }
+    .composer textarea { color:#fff; }
+    .composer textarea::placeholder { color:#c0c0c0; opacity:1; }
+    .composer-hint,.empty-chat p,.lobby-description,.lobby-footnote { color:#c6c6c6; }
+    .bottom-nav { background:rgba(55,55,55,.97); border-color:#666; box-shadow:0 12px 30px rgba(0,0,0,.28); }
+    .nav-button { color:#dedede; }
+    .nav-button.active { color:#fff; background:#505050; box-shadow:inset 0 0 0 1px #858585; }
+    .ghost-button,.suggestion { color:#f1f1f1; background:#3a3a3a; border-color:#696969; }
+    .ghost-button:hover,.suggestion:hover { background:#4a4a4a; border-color:#aaa; }
+    .game-page { background:#292929; }
+    .game-hero,.lobby-panel,.player-name-panel { background:#363636; border-color:#606060; }
+    .lobby-count { background:#414141; border-color:#686868; }
+    .lobby-status { background:#414141; color:#f5f5f5; border-color:#777; }
+    .lobby-status.active { background:#31513a; color:#dcffe5; border-color:#71ad80; }
+    .player-name-row input { background:#303030; color:#fff; border-color:#777; }
+    .player-name-row input::placeholder { color:#b8b8b8; }
+    .player-name-row button { background:#b5edc5; color:#183321; border-color:#d4f6dd; }
+    .player-name-row button:hover { background:#d0f7da; }
+    .player-name-help,.saved-player-name { color:#d0d0d0; }
+    .primary-button { background:#b5edc5; color:#183321; }
+    .primary-button:hover { background:#d0f7da; }
+    .primary-button:disabled { background:#686868; color:#e0e0e0; border-color:#777; }
+    .server-error { background:#4a2929; border-color:#b96b6b; color:#ffe5e5; }
+    .composer .send-button { background:#eeeeee; color:#252525; }
+    .player-name-panel { display:block; margin:8px 0 7px; padding:0; border:0; border-radius:0; background:transparent; }
+    .player-name-panel label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    .player-name-row { display:flex; align-items:center; flex-direction:row; gap:6px; }
+    .player-name-row input { height:36px; padding:0 10px; border-radius:9px; background:#303030; color:#fff; border-color:#777; font-size:11px; }
+    .player-name-row button { min-width:54px; height:36px; min-height:36px; padding:0 11px; border-radius:9px; font-size:10px; }
+    .player-name-help,.saved-player-name { display:none !important; }
+    @media (max-width:520px) { .player-name-row { flex-direction:row; } .player-name-row button { min-height:36px; } }
+
+    /* Floating navigation: only the compact capsule is painted; no full-width tray. */
+    #bottomNav {
+      position: fixed !important;
+      z-index: 50 !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+      transform: translateX(-50%) !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: min(292px, calc(100vw - 30px)) !important;
+      height: 58px !important;
+      padding: 5px !important;
+      border: 1px solid rgba(255,255,255,.19) !important;
+      border-radius: 999px !important;
+      background: rgba(34,34,34,.94) !important;
+      box-shadow: 0 12px 32px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.06) !important;
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      isolation: isolate;
+      overflow: visible;
+    }
+    #bottomNav:not(.hidden) { display: flex; }
+    #bottomNav::before, #bottomNav::after { content: none !important; display: none !important; }
+    #bottomNav .nav-button {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      border-radius: 999px;
+      color: #d2d2d2;
+      background: transparent;
+      box-shadow: none;
+      transition: background .2s ease, color .2s ease, transform .16s ease;
+    }
+    #bottomNav .nav-button.active {
+      color: #fff;
+      background: #4a4a4a;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
+    }
+    #bottomNav .nav-button:active { transform: scale(.97); }
+    @media (max-width: 520px) {
+      #bottomNav { width: min(282px, calc(100vw - 26px)) !important; height: 55px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
+    }
+
+    /* Games landing: no redundant page title/back row or descriptive copy. */
+    #gamesPage { padding-top: clamp(18px, 5vh, 54px); }
+    #gamesPage .game-menu { width: min(100%, 660px); }
+    #gamesPage .game-hero {
+      min-height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 22px;
+      text-align: center;
+    }
+    #gamesPage .game-hero::after { pointer-events: none; }
+      float: none;
+      flex: 0 0 auto;
+      width: 76px;
+      height: 76px;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 21px;
+      background: #414141;
+      border: 1px solid rgba(181,237,197,.25);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+    }
+    #gamesPage .game-hero h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: #f2f2f2;
+      font-size: clamp(18px, 2.5vw, 23px);
+      letter-spacing: 1.2px;
+    }
+    @media (max-width: 520px) {
+      #gamesPage { padding-top: 16px; }
+      #gamesPage .game-hero { min-height: 72px; padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="app-shell" id="appShell">
+    <header class="topbar" id="mainHeader">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16.5c2.6-1.6 3.2-5.8 6.3-7.5 2-1.1 4.7-.5 5.6 1.4 1 2.2-.8 4.3-2.9 4.2-1.8-.1-2.6-2-1.6-3.1"/><path d="M13.2 15.1c1.2 2.2 3.4 3.2 6.3 2.6"/><path d="M17.7 5.7l1.2-1.2M19.2 8.3l1.7-.2"/><circle cx="14.9" cy="10.8" r=".8" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <div><div class="brand-name">سگ سیبیل</div><div class="brand-sub">SAGSIBIL WEB</div></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="service-state" id="serviceState"><span class="state-dot"></span><span id="serviceStateText">در حال بررسی سرویس</span></div>
+        <button class="ghost-button" id="clearChatButton" type="button" title="شروع گفتگوی جدید" aria-label="شروع گفتگوی جدید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg><span>گفتگوی جدید</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="page active" id="chatPage">
+        <div class="chat-layout">
+          <div class="messages" id="messages" aria-live="polite">
+            <div class="empty-chat" id="emptyChat"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4.5a2.5 2.5 0 0 1-1-2V5.5Z"/><path d="M9 8h6M9 11.5h4"/></svg></div><h3>چه چیزی توی ذهنته؟</h3><p>هر سؤالی داری بپرس یا از یکی از پیشنهادها شروع کن.</p><div class="suggestions"><button class="suggestion" type="button" data-prompt="سلام، خودت رو معرفی می‌کنی؟">خودت رو معرفی کن</button><button class="suggestion" type="button" data-prompt="برای امروز یک برنامه ساده و مفید پیشنهاد بده.">یک پیشنهاد روزانه</button></div></div>
+          </div>
+          <div class="composer-wrap">
+            <form class="composer" id="chatForm">
+              <textarea id="chatInput" rows="1" maxlength="4000" placeholder="هر چیزی می‌خوای بپرس..." aria-label="متن پیام"></textarea>
+              <button class="send-button" id="sendButton" type="submit" aria-label="ارسال پیام"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
+            </form>
+            <div class="composer-hint">سگ سیبیل ممکن است اشتباه کند؛ پاسخ‌های مهم را بررسی کن.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="gamesPage">
+        <div class="game-menu">
+          <div class="game-hero">
+            <h1>SNAKE ARENA</h1>
+          </div>
+          <div class="lobby-panel">
+            <div class="lobby-top"><div><div class="lobby-title">وضعیت لابی</div><div class="lobby-description" id="lobbyDescription">در حال دریافت وضعیت از سرور...</div></div><div class="lobby-status" id="lobbyStatus"><span class="state-dot"></span><span id="lobbyStatusText">در حال بررسی</span></div></div>
+            <div class="player-name-panel" id="playerNamePanel">
+              <label for="playerNameInput">نام نمایشی شما در بازی</label>
+              <div class="player-name-row">
+                <input id="playerNameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="یک اسم برای خودت بنویس..." aria-label="نام نمایشی بازی">
+                <button id="savePlayerNameButton" type="button">ثبت</button>
+              </div>
+              <div class="player-name-help" id="playerNameHelp">این نام روی مار شما نمایش داده می‌شود و روی همین دستگاه باقی می‌ماند.</div>
+              <div class="saved-player-name hidden" id="savedPlayerNameLine">نام ذخیره‌شده: <strong id="savedPlayerNameLabel"></strong></div>
+            </div>
+            <div class="lobby-count"><span>کاربران واقعی + بات‌ها</span><strong id="lobbyPlayerCount">—</strong></div>
+            <button class="primary-button" id="lobbyActionButton" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>در حال بررسی سرور...</span></button>
+            <div class="server-error hidden" id="gameServerError">اتصال به سرور بازی برقرار نیست. آدرس سرور را در بخش CONFIG فایل index.html تنظیم کن و دوباره تلاش کن.</div>
+            <p class="lobby-footnote">ورود آزاد است؛ خروج آخرین بازیکن باعث بسته‌شدن خودکار لابی می‌شود.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page game-page hidden" id="gamePage" aria-label="محیط بازی Snake">
+        <canvas class="game-canvas" id="gameCanvas"></canvas>
+        <div class="game-hud">
+          <div class="hud-panel">
+            <div class="hud-item"><span class="hud-label">امتیاز</span><strong class="hud-value" id="scoreValue">0</strong></div>
+            <div class="hud-separator"></div>
+            <div class="hud-item"><span class="hud-label">بازیکنان</span><strong class="hud-value" id="onlineValue">1</strong></div>
+          </div>
+          <button class="exit-game" id="exitGameButton" type="button">خروج از بازی</button>
+        </div>
+        <div class="game-minimap" aria-label="مینی‌مپ"><canvas id="gameMiniMap" width="180" height="136" aria-label="موقعیت بازیکنان"></canvas></div>
+        <div class="game-hint" id="gameHint">برای تغییر مسیر، موس را حرکت بده</div>
+        <div class="joystick" id="joystick" aria-label="کنترل لمسی"><div class="joystick-knob" id="joystickKnob"></div></div>
+        <div class="game-overlay hidden" id="gameOverlay">
+          <div class="overlay-card" id="overlayCard"><h3 id="overlayTitle">ارتباط بازی قطع شد</h3><p id="overlayMessage">در حال تلاش برای اتصال مجدد...</p><button class="primary-button hidden" id="respawnButton" type="button">شروع دوباره</button><button class="primary-button hidden" id="reconnectButton" type="button">اتصال مجدد</button><button class="ghost-button hidden" id="returnGamesButton" type="button">بازگشت به منوی بازی</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="ناوبری اصلی">
+    <button class="nav-button active" type="button" data-nav="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4.5a2.5 2.5 0 0 1-1-2v-8Z"/><path d="M9 8h6M9 11.5h4"/></svg><span>هوش مصنوعی</span></button>
+    <button class="nav-button" type="button" data-nav="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5c0-2 1.6-3.5 3.6-3.5h6.8c2 0 3.6 1.5 3.6 3.5v7c0 2-1.6 3.5-3.6 3.5H8.6C6.6 19 5 17.5 5 15.5v-7Z"/><path d="M8 11.5h4M10 9.5v4M16 10.5h.01M17.5 13h.01"/></svg><span>بازی‌ها</span></button>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // All public endpoint settings live here. Leave a base URL empty when
+      // the corresponding service is reverse-proxied on this same origin.
+      const CONFIG = Object.freeze({
+        // PythonAnywhere backend domain configured for the supplied account.
+        AI_API_BASE_URL: 'https://itsravensti.pythonanywhere.com',
+        GAME_API_BASE_URL: 'https://itsravensti.pythonanywhere.com/game',
+        GAME_WS_BASE_URL: 'https://itsravensti.pythonanywhere.com/game',
+        CHAT_MAX_CHARS: 4000,
+        STATUS_RETRY_MS: 5000
+      });
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      function createEphemeralWebSessionId() {
+        // In-memory only. A reload/new tab receives a new ID; no cookies/storage required.
+        const bytes = new Uint8Array(24);
+        if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+        else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+        return Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+      }
+      const state = {
+        webSessionId: createEphemeralWebSessionId(),
+        page: 'chat', pageTransitionTimer: null, aiReady: false, aiBusy: false, chatMessages: [],
+        chatRequestVersion: 0, aiAbortController: null,
+        gameReady: false, playerName: '', lobby: { active: false, players: 0, max_players: 40 },
+        statusSocket: null, statusRetry: null, gameSocket: null, gameIntentionalClose: false,
+        gamePlayerId: null, gameResumeToken: null, gameState: null, gameWorld: 7200,
+        camera: { x: 3600, y: 3600, zoom: 1 }, lastInputAngle: null,
+        pointerAngle: null, joystickActive: false, joystickPointer: null,
+        animationFrame: 0, heartbeatTimer: null, reconnectTimer: null, reconnectAttempts: 0,
+        lastSnapshotAt: 0, previousSnapshotAt: 0, previousSnapshot: null, lastToastTimer: null,
+        lastGameEventId: 0, gameEffects: []
+      };
+
+      function apiBase(kind) {
+        const value = kind === 'ai' ? CONFIG.AI_API_BASE_URL : CONFIG.GAME_API_BASE_URL;
+        return (value || window.location.origin).replace(/\/$/, '');
+      }
+      function apiUrl(kind, path) { return `${apiBase(kind)}${path}`; }
+      function gameWsBase() {
+        const base = (CONFIG.GAME_WS_BASE_URL || CONFIG.GAME_API_BASE_URL || window.location.origin).replace(/\/$/, '');
+        const url = new URL(base, window.location.href);
+        url.protocol = (url.protocol === 'https:' || url.protocol === 'wss:') ? 'wss:' : 'ws:';
+        return url.href.replace(/\/$/, '');
+      }
+      async function apiRequest(kind, path, options = {}) {
+        const headers = {};
+        if (options.body) headers['Content-Type'] = 'application/json';
+        if (kind === 'ai') headers['X-Web-Session'] = state.webSessionId;
+        const response = await fetch(apiUrl(kind, path), {
+          method: options.method || 'GET',
+          // GitHub Pages and PythonAnywhere are different sites. No cookie is needed.
+          credentials: 'omit',
+          headers: Object.keys(headers).length ? headers : undefined,
+          body: options.body ? JSON.stringify(options.body) : undefined,
+          cache: 'no-store',
+          signal: options.signal
+        });
+        let data = {};
+        try { data = await response.json(); } catch (_) { /* empty response */ }
+        if (!response.ok) {
+          const error = new Error(data.error || data.detail || `HTTP ${response.status}`);
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      }
+      function showToast(message) {
+        const node = $('#toast');
+        node.textContent = message;
+        node.classList.add('show');
+        clearTimeout(state.lastToastTimer);
+        state.lastToastTimer = setTimeout(() => node.classList.remove('show'), 2600);
+      }
+      function setServiceState(mode, label) {
+        const node = $('#serviceState');
+        node.classList.remove('online', 'offline');
+        if (mode === 'online') node.classList.add('online');
+        if (mode === 'offline') node.classList.add('offline');
+        $('#serviceStateText').textContent = label;
+      }
+      function showPage(name) {
+        const target = name === 'game' ? $('#gamePage') : $(`#${name}Page`);
+        if (!target) return;
+
+        const commitPageChange = () => {
+          state.page = name;
+          $('#appShell').classList.toggle('chat-mode', name === 'chat');
+          $('#appShell').classList.toggle('game-mode', name === 'game');
+          $$('.page').forEach(node => node.classList.remove('active', 'page-leaving'));
+          target.classList.add('active');
+          $('#gamePage').classList.toggle('hidden', name !== 'game');
+          $('#bottomNav').classList.toggle('hidden', name === 'game');
+          $('#mainHeader').classList.toggle('hidden', name === 'game');
+          $('#clearChatButton').classList.toggle('hidden', name !== 'chat');
+          $$('.nav-button').forEach(button => button.classList.toggle('active', button.dataset.nav === (name === 'games' || name === 'game' ? 'games' : 'chat')));
+          if (name === 'game') startGameRendering(); else stopGameRendering();
+          if (name === 'chat') connectAI();
+          if (name === 'games') { refreshLobby(); connectStatusWatcher(); }
+        };
+
+        clearTimeout(state.pageTransitionTimer);
+        const current = $('.page.active');
+        if (current) current.classList.remove('page-leaving');
+
+        // The live game uses its own full-screen transition and is switched
+        // immediately. Ordinary pages get a short, paired exit/entry motion.
+        if (!current || current === target || current.id === 'gamePage' || target.id === 'gamePage') {
+          commitPageChange();
+          return;
+        }
+        current.classList.add('page-leaving');
+        state.pageTransitionTimer = setTimeout(() => {
+          state.pageTransitionTimer = null;
+          commitPageChange();
+        }, 125);
+      }
+
+      // ---------------------------- AI chat ----------------------------
+      function setAiConnection(ready, text) {
+        state.aiReady = ready;
+        setServiceState(ready ? 'online' : 'offline', ready ? 'سرویس AI متصل' : 'اتصال AI برقرار نیست');
+        $('#sendButton').disabled = !ready || state.aiBusy;
+      }
+      function renderEmptyChat(show) {
+        $('#emptyChat').classList.toggle('hidden', !show);
+      }
+      function addMessage(role, content, options = {}) {
+        renderEmptyChat(false);
+        const row = document.createElement('div');
+        row.className = `message-row ${role}`;
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble' + (options.error ? ' message-error' : '');
+        const text = document.createElement('div');
+        text.textContent = content;
+        bubble.appendChild(text);
+        const meta = document.createElement('div');
+        meta.className = 'message-meta';
+        meta.textContent = role === 'user' ? 'شما' : 'سگ سیبیل';
+        bubble.appendChild(meta);
+        if (options.retryText) {
+          const retry = document.createElement('button');
+          retry.className = 'retry-button'; retry.type = 'button'; retry.textContent = 'تلاش دوباره';
+          retry.addEventListener('click', () => sendMessage(options.retryText, { retry: true }));
+          bubble.appendChild(retry);
+        }
+        row.appendChild(bubble);
+        $('#messages').appendChild(row);
+        $('#messages').scrollTop = $('#messages').scrollHeight;
+        return row;
+      }
+      function addTyping() {
+        const row = document.createElement('div'); row.className = 'message-row assistant'; row.id = 'typingRow';
+        const bubble = document.createElement('div'); bubble.className = 'typing';
+        bubble.innerHTML = '<span></span><span></span><span></span>';
+        row.appendChild(bubble); $('#messages').appendChild(row); $('#messages').scrollTop = $('#messages').scrollHeight;
+      }
+      function removeTyping() { $('#typingRow')?.remove(); }
+      async function connectAI() {
+        if (state.aiReady) { setAiConnection(true, 'متصل'); return; }
+        setAiConnection(false, 'در حال اتصال...');
+        try {
+          await apiRequest('ai', '/api/web/v1/health');
+          setAiConnection(true, 'متصل');
+        } catch (error) {
+          setAiConnection(false, 'اتصال برقرار نیست');
+          showToast('سرویس هوش مصنوعی در دسترس نیست. آدرس API را بررسی کن.');
+        }
+      }
+      async function sendMessage(rawText, options = {}) {
+        const text = String(rawText ?? $('#chatInput').value).trim();
+        if (!text || state.aiBusy) return;
+        if (text.length > CONFIG.CHAT_MAX_CHARS) { showToast(`حداکثر طول پیام ${CONFIG.CHAT_MAX_CHARS} کاراکتر است.`); return; }
+        if (!state.aiReady) { showToast('اتصال به هوش مصنوعی برقرار نیست.'); return; }
+        if (!options.retry) {
+          $('#chatInput').value = '';
+          autoResizeInput();
+          addMessage('user', text);
+        }
+        state.aiBusy = true;
+        const requestVersion = ++state.chatRequestVersion;
+        const controller = new AbortController();
+        state.aiAbortController = controller;
+        $('#sendButton').disabled = true;
+        $('#clearChatButton').disabled = true;
+        addTyping();
+        try {
+          const result = await apiRequest('ai', '/api/web/v1/chat', {
+            method: 'POST',
+            body: { message: text, history: state.chatMessages.slice(-20) },
+            signal: controller.signal
+          });
+          if (requestVersion !== state.chatRequestVersion) return;
+          removeTyping();
+          const reply = result.reply || 'پاسخ خالی از سرور دریافت شد.';
+          state.chatMessages.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+          state.chatMessages = state.chatMessages.slice(-20);
+          addMessage('assistant', reply);
+        } catch (error) {
+          if (requestVersion !== state.chatRequestVersion || error.name === 'AbortError') return;
+          removeTyping();
+          addMessage('assistant', error.message || 'ارسال پیام ناموفق بود.', { error: true, retryText: text });
+          if (/failed to fetch|network|load failed/i.test(error.message || '')) setAiConnection(false, 'ارتباط قطع شده');
+        } finally {
+          if (requestVersion === state.chatRequestVersion) {
+            state.aiBusy = false;
+            state.aiAbortController = null;
+            $('#sendButton').disabled = !state.aiReady;
+            $('#clearChatButton').disabled = false;
+            $('#chatInput').focus({ preventScroll: true });
+          }
+        }
+      }
+      function autoResizeInput() {
+        const input = $('#chatInput'); input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 130)}px`;
+      }
+      $('#chatForm').addEventListener('submit', event => { event.preventDefault(); sendMessage(); });
+      $('#chatInput').addEventListener('input', autoResizeInput);
+      $('#chatInput').addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); sendMessage(); }
+      });
+      function clearInMemoryChat() {
+        // Invalidate any late network response before aborting the request.
+        state.chatRequestVersion += 1;
+        try { state.aiAbortController?.abort(); } catch (_) {}
+        state.aiAbortController = null;
+        state.aiBusy = false;
+        state.chatMessages = [];
+        removeTyping();
+        $('#messages').querySelectorAll('.message-row').forEach(node => node.remove());
+        renderEmptyChat(true);
+        $('#chatInput').value = '';
+        autoResizeInput();
+        $('#sendButton').disabled = !state.aiReady;
+        $('#clearChatButton').disabled = false;
+      }
+      $('#clearChatButton').addEventListener('click', () => {
+        if (!confirm('گفت‌وگوی فعلی پاک شود؟ بعد از بستن وب‌اپ نیز تاریخچه باقی نمی‌ماند.')) return;
+        clearInMemoryChat();
+        showToast('گفت‌وگوی فعلی پاک شد.');
+      });
+      $$('[data-prompt]').forEach(button => button.addEventListener('click', () => { $('#chatInput').value = button.dataset.prompt; autoResizeInput(); $('#chatInput').focus(); }));
+
+      // ------------------------- Lobby status -------------------------
+      const PLAYER_NAME_KEY = 'sagsibil_snake_display_name_v1';
+      function sanitizePlayerName(value) {
+        return String(value || '').normalize('NFKC')
+          .replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '')
+          .replace(/\s+/g, ' ').trim().replace(/^[ ._-]+|[ ._-]+$/g, '')
+          .slice(0, 20);
+      }
+      function loadPlayerName() {
+        try { state.playerName = sanitizePlayerName(localStorage.getItem(PLAYER_NAME_KEY) || ''); }
+        catch (_) { state.playerName = ''; }
+        $('#playerNameInput').value = state.playerName;
+        updatePlayerNameUI();
+      }
+      function savePlayerName() {
+        const name = sanitizePlayerName($('#playerNameInput').value);
+        if (Array.from(name).length < 2) {
+          showToast('نام بازی باید دست‌کم دو حرف یا عدد داشته باشد.');
+          $('#playerNameInput').focus();
+          return;
+        }
+        try { localStorage.setItem(PLAYER_NAME_KEY, name); }
+        catch (_) { showToast('ذخیره نام در این مرورگر ممکن نیست؛ دسترسی ذخیره‌سازی را بررسی کن.'); return; }
+        state.playerName = name;
+        $('#playerNameInput').value = name;
+        updatePlayerNameUI();
+        showToast('نام بازیکن ذخیره شد.');
+      }
+      function updatePlayerNameUI() {
+        $('#savedPlayerNameLine').classList.toggle('hidden', !state.playerName);
+        $('#savedPlayerNameLabel').textContent = state.playerName;
+        $('#playerNameHelp').textContent = state.playerName
+          ? 'نامت روی همین دستگاه ذخیره شده و با بستن و بازکردن وب‌اپ باقی می‌ماند.'
+          : 'یک نام انتخاب کن؛ فقط روی همین دستگاه ذخیره می‌شود و به تلگرام نیازی نیست.';
+        const button = $('#lobbyActionButton');
+        if (!state.gameReady) return;
+        if (!state.playerName) {
+          button.disabled = true;
+          button.innerHTML = '<span>ابتدا نام بازیکن را ذخیره کن</span>';
+          return;
+        }
+        button.disabled = false;
+        button.innerHTML = state.lobby.active
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M4 12h11M16 5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/></svg><span>ورود به لابی</span>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>ساخت لابی</span>';
+      }
+      $('#savePlayerNameButton').addEventListener('click', savePlayerName);
+      $('#playerNameInput').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); savePlayerName(); } });
+      function applyLobbyStatus(data) {
+        const humans = Number(data.human_players ?? data.players ?? 0);
+        const bots = Number(data.bot_players || 0);
+        state.lobby = { active: !!data.active, players: Number(data.players || (humans + bots)), humans, bots, max_players: Number(data.max_players || 40), world_size: Number(data.world_size || 6200) };
+        state.gameReady = true;
+        $('#lobbyPlayerCount').textContent = `${humans} + ${bots}`;
+        $('#lobbyStatus').classList.toggle('active', state.lobby.active);
+        $('#lobbyStatusText').textContent = state.lobby.active ? 'لابی فعال' : 'بدون لابی';
+        $('#lobbyDescription').textContent = state.lobby.active
+          ? `${humans} کاربر واقعی و ${bots} بات هوشمند در جهان مشترک حضور دارند.`
+          : 'هنوز لابی فعالی وجود ندارد؛ با ساخت لابی وارد جهان مشترک شو.';
+        $('#gameServerError').classList.add('hidden');
+        setServiceState('online', 'سرور بازی متصل');
+        updatePlayerNameUI();
+      }
+      function gameUnavailable(message) {
+        state.gameReady = false;
+        $('#lobbyActionButton').disabled = true;
+        $('#lobbyActionButton').innerHTML = '<span>سرور بازی در دسترس نیست</span>';
+        $('#lobbyDescription').textContent = 'وضعیت لابی از سرور دریافت نشد.';
+        $('#lobbyStatus').classList.remove('active'); $('#lobbyStatusText').textContent = 'قطع اتصال';
+        $('#lobbyPlayerCount').textContent = '—';
+        $('#gameServerError').textContent = message || 'اتصال به سرور بازی برقرار نیست. آدرس سرور را در بخش CONFIG فایل index.html تنظیم کن.';
+        $('#gameServerError').classList.remove('hidden');
+        setServiceState('offline', 'سرور بازی متصل نیست');
+      }
+      async function refreshLobby() {
+        try {
+          const lobby = await apiRequest('game', '/api/lobby/status');
+          applyLobbyStatus(lobby);
+        } catch (error) { gameUnavailable('سرور بازی پاسخ نداد. آدرس GAME_API_BASE_URL و CORS سرور را بررسی کن.'); }
+      }
+      function connectStatusWatcher() {
+        if (state.statusSocket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(state.statusSocket.readyState)) return;
+        try {
+          const socket = new WebSocket(`${gameWsBase()}/ws/status`); state.statusSocket = socket;
+          socket.onmessage = event => { try { const message = JSON.parse(event.data); if (message.type === 'lobby_status') applyLobbyStatus(message); } catch (_) {} };
+          socket.onopen = () => { clearInterval(state.statusRetry); state.statusRetry = setInterval(() => { if (socket.readyState === WebSocket.OPEN) socket.send('ping'); }, 10000); };
+          socket.onclose = () => { clearInterval(state.statusRetry); state.statusRetry = null; if (state.page === 'games') { setTimeout(() => { refreshLobby(); connectStatusWatcher(); }, CONFIG.STATUS_RETRY_MS); } };
+          socket.onerror = () => { try { socket.close(); } catch (_) {} };
+        } catch (_) { /* API polling remains available */ }
+      }
+
+      // -------------------------- Snake client -------------------------
+      const canvas = $('#gameCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * ratio));
+        canvas.height = Math.max(1, Math.floor(rect.height * ratio));
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+      function torusDelta(value, center, world) {
+        let delta = (value - center + world / 2) % world;
+        if (delta < 0) delta += world;
+        return delta - world / 2;
+      }
+      function screenPoint(point, camera, scale, width, height, world) {
+        return { x: width / 2 + torusDelta(point[0], camera.x, world) * scale, y: height / 2 + torusDelta(point[1], camera.y, world) * scale };
+      }
+      function interpolatedSnapshot() {
+        const current = state.gameState;
+        const previous = state.previousSnapshot;
+        if (!current || !previous || current.lobby_id !== previous.lobby_id) return current;
+        const world = Number(current.world_size || state.gameWorld);
+        const span = Math.max(40, state.lastSnapshotAt - state.previousSnapshotAt);
+        const alpha = Math.min(1, Math.max(0, (performance.now() - state.lastSnapshotAt) / span));
+        const oldPlayers = new Map((previous.players || []).map(player => [player.id, player]));
+        const interpolatePoint = (prior, point) => {
+          if (!prior || !point) return point;
+          const x = ((prior[0] + torusDelta(point[0], prior[0], world) * alpha) % world + world) % world;
+          const y = ((prior[1] + torusDelta(point[1], prior[1], world) * alpha) % world + world) % world;
+          return [x, y];
+        };
+        const players = (current.players || []).map(player => {
+          const old = oldPlayers.get(player.id);
+          if (!old) return player;
+          const head = interpolatePoint(old.head || old.body?.[0], player.head || player.body?.[0]);
+          if (!Array.isArray(old.body) || !Array.isArray(player.body) || old.body.length !== player.body.length) return { ...player, head };
+          const body = player.body.map((point, index) => interpolatePoint(old.body[index], point));
+          return { ...player, head, body };
+        });
+        return { ...current, players };
+      }
+      function startGameRendering() {
+        if (!state.animationFrame) state.animationFrame = requestAnimationFrame(drawGame);
+      }
+      function stopGameRendering() {
+        if (state.animationFrame) cancelAnimationFrame(state.animationFrame);
+        state.animationFrame = 0;
+      }
+      function processGameEvents(snapshot) {
+        const events = Array.isArray(snapshot.events) ? snapshot.events : [];
+        for (const event of events) {
+          const id = Number(event.id || 0);
+          if (id <= state.lastGameEventId) continue;
+          state.lastGameEventId = Math.max(state.lastGameEventId, id);
+          if (event.type !== 'snake_killed') continue;
+          const color = event.victim_color || '#d8e6dc';
+          state.gameEffects.push({ kind: 'ring', x: Number(event.x || 0), y: Number(event.y || 0), age: 0, life: .72, color });
+          const particleCount = Math.min(42, Math.max(18, Number(event.food_drops || 18) * 1.4));
+          for (let index = 0; index < particleCount; index++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 42 + Math.random() * 155;
+            state.gameEffects.push({ kind: 'particle', x: Number(event.x || 0), y: Number(event.y || 0), vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: .55 + Math.random() * .7, size: 2 + Math.random() * 3, color: index % 4 === 0 ? '#f6e5ad' : color });
+          }
+          if (event.victim_id === state.gamePlayerId) {
+            showToast(event.killer_name ? `مار تو توسط ${event.killer_name} حذف شد.` : 'مار تو حذف شد؛ غذاها روی مسیر بدن باقی ماندند.');
+          } else if (event.killer_id === state.gamePlayerId) {
+            showToast(`مار ${event.victim_name || 'حریف'} را حذف کردی!`);
+          }
+        }
+        if (events.length) state.lastGameEventId = Math.max(state.lastGameEventId, Number(snapshot.event_seq || 0));
+      }
+      function drawGameEffects(snapshot, dt, width, height, world, scale) {
+        for (let index = state.gameEffects.length - 1; index >= 0; index--) {
+          const effect = state.gameEffects[index];
+          effect.age += dt;
+          const progress = effect.age / effect.life;
+          if (progress >= 1) { state.gameEffects.splice(index, 1); continue; }
+          if (effect.kind === 'particle') {
+            effect.x = (effect.x + effect.vx * dt + world) % world;
+            effect.y = (effect.y + effect.vy * dt + world) % world;
+            effect.vx *= Math.pow(.09, dt); effect.vy *= Math.pow(.09, dt);
+          }
+          const point = screenPoint([effect.x, effect.y], state.camera, scale, width, height, world);
+          ctx.save(); ctx.globalAlpha = 1 - progress;
+          if (effect.kind === 'ring') {
+            ctx.beginPath(); ctx.arc(point.x, point.y, (10 + progress * 62) * scale, 0, Math.PI * 2);
+            ctx.strokeStyle = effect.color; ctx.lineWidth = Math.max(1, 3 * (1 - progress)); ctx.shadowColor = effect.color; ctx.shadowBlur = 16; ctx.stroke();
+          } else {
+            ctx.beginPath(); ctx.arc(point.x, point.y, Math.max(.7, effect.size * (1 - progress) * scale), 0, Math.PI * 2);
+            ctx.fillStyle = effect.color; ctx.shadowColor = effect.color; ctx.shadowBlur = 9; ctx.fill();
+          }
+          ctx.restore();
+        }
+      }
+      function drawGameMinimap(snapshot) {
+        const map = $('#gameMiniMap'); if (!map) return;
+        const mapCtx = map.getContext('2d');
+        const width = map.width, height = map.height, world = Number(snapshot.world_size || state.gameWorld);
+        mapCtx.clearRect(0, 0, width, height);
+        mapCtx.fillStyle = 'rgba(28,39,34,.97)'; mapCtx.fillRect(0, 0, width, height);
+        mapCtx.strokeStyle = 'rgba(219,239,225,.09)'; mapCtx.lineWidth = 1;
+        for (let index = 1; index < 4; index++) {
+          const x = width * index / 4, y = height * index / 4;
+          mapCtx.beginPath(); mapCtx.moveTo(x, 0); mapCtx.lineTo(x, height); mapCtx.stroke();
+          mapCtx.beginPath(); mapCtx.moveTo(0, y); mapCtx.lineTo(width, y); mapCtx.stroke();
+        }
+        for (const player of (snapshot.players || [])) {
+          const head = player.head || player.body?.[0];
+          if (!player.alive || !head) continue;
+          const x = head[0] / world * width, y = head[1] / world * height;
+          if (player.id === state.gamePlayerId) {
+            mapCtx.beginPath(); mapCtx.arc(x, y, 5.2, 0, Math.PI * 2); mapCtx.fillStyle = '#f5fff7'; mapCtx.shadowColor = '#a8efbd'; mapCtx.shadowBlur = 9; mapCtx.fill(); mapCtx.shadowBlur = 0;
+            mapCtx.beginPath(); mapCtx.arc(x, y, 8, 0, Math.PI * 2); mapCtx.strokeStyle = '#a8efbd'; mapCtx.lineWidth = 1.4; mapCtx.stroke();
+          } else {
+            mapCtx.beginPath(); mapCtx.arc(x, y, player.is_bot ? 3.2 : 4.0, 0, Math.PI * 2);
+            mapCtx.fillStyle = player.color || '#c6d8cc'; mapCtx.fill();
+          }
+        }
+        mapCtx.strokeStyle = 'rgba(225,243,231,.27)'; mapCtx.lineWidth = 1; mapCtx.strokeRect(.5, .5, width - 1, height - 1);
+      }
+
+      function drawGame() {
+        state.animationFrame = 0;
+        if (state.page !== 'game') return;
+        const rect = canvas.getBoundingClientRect();
+        const width = rect.width, height = rect.height;
+        const snap = interpolatedSnapshot();
+        ctx.fillStyle = '#07100f'; ctx.fillRect(0, 0, width, height);
+        if (!snap) { startGameRendering(); return; }
+        const world = Number(snap.world_size || state.gameWorld);
+        const me = (snap.players || []).find(player => player.id === state.gamePlayerId);
+        const localHead = me?.body?.[0];
+        if (localHead) {
+          const dx = torusDelta(localHead[0], state.camera.x, world);
+          const dy = torusDelta(localHead[1], state.camera.y, world);
+          state.camera.x = (state.camera.x + dx * .14 + world) % world;
+          state.camera.y = (state.camera.y + dy * .14 + world) % world;
+          const targetZoom = Math.max(.68, 1 - (Number(me.food_eaten || 0) * .004));
+          state.camera.zoom += (targetZoom - state.camera.zoom) * .035;
+        }
+        const scale = state.camera.zoom;
+        // Fine, low-contrast grid; the world wraps, so no artificial border is shown.
+        const gridStep = 100 * scale;
+        const offsetX = ((width / 2 - state.camera.x * scale) % gridStep + gridStep) % gridStep;
+        const offsetY = ((height / 2 - state.camera.y * scale) % gridStep + gridStep) % gridStep;
+        ctx.strokeStyle = 'rgba(125, 172, 148, .085)'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = offsetX; x < width; x += gridStep) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }
+        for (let y = offsetY; y < height; y += gridStep) { ctx.moveTo(0, y); ctx.lineTo(width, y); }
+        ctx.stroke();
+        // Food is supplied by the authoritative server snapshot.
+        for (const food of (snap.foods || [])) {
+          const point = screenPoint([food.x, food.y], state.camera, scale, width, height, world);
+          if (point.x < -30 || point.x > width + 30 || point.y < -30 || point.y > height + 30) continue;
+          const r = Math.max(2.4, Number(food.r || 8) * scale);
+          ctx.beginPath(); ctx.arc(point.x, point.y, r * 2.3, 0, Math.PI * 2); ctx.fillStyle = `${food.color}18`; ctx.fill();
+          ctx.beginPath(); ctx.arc(point.x, point.y, r, 0, Math.PI * 2); ctx.fillStyle = food.color; ctx.fill();
+          ctx.beginPath(); ctx.arc(point.x - r * .25, point.y - r * .25, Math.max(1, r * .25), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fill();
+        }
+        const visiblePlayers = snap.players || [];
+        for (const player of visiblePlayers) {
+          if (!player.alive || !Array.isArray(player.body) || player.body.length < 2) continue;
+          const body = player.body;
+          const reach = Math.min(1320, body.length * 7);
+          const headDx = Math.abs(torusDelta(body[0][0], state.camera.x, world));
+          const headDy = Math.abs(torusDelta(body[0][1], state.camera.y, world));
+          // Long snakes may extend into view even when their heads are outside it.
+          if (headDx > width / (2 * scale) + reach + 100 || headDy > height / (2 * scale) + reach + 100) continue;
+          const points = body.map(point => screenPoint(point, state.camera, scale, width, height, world));
+          // Individual oval body segments create articulated joints and a tapered tail.
+          const segmentStride = visiblePlayers.length > 34 ? 3 : 2;
+          for (let index = body.length - 2; index >= 2; index -= segmentStride) {
+            const point = points[index];
+            const before = body[Math.max(0, index - 1)];
+            const after = body[Math.min(body.length - 1, index + 1)];
+            const tangent = Math.atan2(torusDelta(after[1], before[1], world), torusDelta(after[0], before[0], world));
+            const taper = Math.max(.43, 1 - index / (body.length + 14) * .54);
+            const rx = Math.max(2.9, 8.0 * scale * taper);
+            const ry = Math.max(2.5, 6.7 * scale * taper);
+            const gradient = ctx.createRadialGradient(point.x - rx * .34, point.y - ry * .48, 1, point.x, point.y, rx * 1.42);
+            gradient.addColorStop(0, 'rgba(255,255,255,.52)');
+            gradient.addColorStop(.24, player.color);
+            gradient.addColorStop(1, 'rgba(12,20,16,.48)');
+            ctx.beginPath(); ctx.ellipse(point.x, point.y, rx, ry, tangent, 0, Math.PI * 2);
+            ctx.fillStyle = gradient; ctx.fill();
+            ctx.lineWidth = Math.max(.7, 1.05 * scale); ctx.strokeStyle = 'rgba(5,12,9,.62)'; ctx.stroke();
+            ctx.beginPath(); ctx.ellipse(point.x - rx * .12, point.y - ry * .28, Math.max(1, rx * .38), Math.max(.7, ry * .17), tangent - .12, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255,255,255,.19)'; ctx.fill();
+          }
+          const head = points[0];
+          const headAngle = Math.atan2(torusDelta(body[0][1], body[2]?.[1] ?? body[1][1], world), torusDelta(body[0][0], body[2]?.[0] ?? body[1][0], world));
+          ctx.save(); ctx.translate(head.x, head.y); ctx.rotate(headAngle);
+          const headGradient = ctx.createLinearGradient(-8 * scale, -8 * scale, 10 * scale, 8 * scale);
+          headGradient.addColorStop(0, 'rgba(255,255,255,.92)'); headGradient.addColorStop(.2, player.color); headGradient.addColorStop(1, 'rgba(10,18,14,.52)');
+          ctx.beginPath(); ctx.ellipse(0, 0, Math.max(7, 12.2 * scale), Math.max(6, 9.1 * scale), 0, 0, Math.PI * 2);
+          ctx.fillStyle = headGradient; ctx.fill(); ctx.lineWidth = Math.max(.8, 1.2 * scale); ctx.strokeStyle = 'rgba(5,12,9,.66)'; ctx.stroke();
+          for (const side of [-1, 1]) {
+            ctx.beginPath(); ctx.arc(3.8 * scale, side * 4.5 * scale, Math.max(1.8, 2.7 * scale), 0, Math.PI * 2); ctx.fillStyle = '#f6fff8'; ctx.fill();
+            ctx.beginPath(); ctx.arc(4.5 * scale, side * 4.45 * scale, Math.max(1, 1.25 * scale), 0, Math.PI * 2); ctx.fillStyle = '#17221c'; ctx.fill();
+            ctx.beginPath(); ctx.arc(4.9 * scale, side * 4.05 * scale, Math.max(.45, .6 * scale), 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+          }
+          ctx.beginPath(); ctx.arc(9.2 * scale, -2.0 * scale, Math.max(.55, .8 * scale), 0, Math.PI * 2); ctx.arc(9.2 * scale, 2.0 * scale, Math.max(.55, .8 * scale), 0, Math.PI * 2); ctx.fillStyle = 'rgba(10,18,14,.72)'; ctx.fill();
+          ctx.restore();
+          if (player.id === state.gamePlayerId) {
+            ctx.beginPath(); ctx.arc(head.x, head.y, 17 * scale + Math.sin(performance.now() * .006) * 1.5, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(210,245,222,.38)'; ctx.lineWidth = 1.2; ctx.stroke();
+          }
+          if (scale > .68 || player.id === state.gamePlayerId) {
+            ctx.font = '600 11px Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(242,250,245,.94)';
+            ctx.shadowColor = '#101713'; ctx.shadowBlur = 5; ctx.fillText(player.name, head.x, head.y - 20 * scale, 210); ctx.shadowBlur = 0;
+          }
+        }
+        drawGameEffects(snap, dt, width, height, world, scale);
+        drawGameMinimap(snap);
+        if (me) {
+          $('#scoreValue').textContent = String(me.score || 0);
+          $('#onlineValue').textContent = String(snap.online || (snap.players || []).length);
+          if (!me.alive) showDeathOverlay(); else if ($('#gameOverlay').dataset.mode === 'death') hideGameOverlay();
+        }
+        // Compact live ranking.
+        const ranking = [...(snap.players || [])].sort((a,b) => (b.score || 0) - (a.score || 0)).slice(0, 4);
+        if (ranking.length) {
+          const lines = ranking.map((p, i) => `${i + 1}. ${String(p.name).slice(0, 33)}  ${p.score || 0}`).join('   ·   ');
+          $('#gameHint').textContent = isTouchDevice() ? `کنترل با جوی‌استیک · ${lines}` : `حرکت موس برای تغییر مسیر · ${lines}`;
+        }
+        startGameRendering();
+      }
+      function isTouchDevice() { return window.matchMedia('(pointer: coarse)').matches; }
+      function showGameOverlay(mode, title, message) {
+        const overlay = $('#gameOverlay'); overlay.classList.remove('hidden'); overlay.dataset.mode = mode;
+        $('#overlayTitle').textContent = title; $('#overlayMessage').textContent = message;
+        $('#respawnButton').classList.toggle('hidden', mode !== 'death');
+        $('#reconnectButton').classList.toggle('hidden', mode !== 'disconnect');
+        $('#returnGamesButton').classList.toggle('hidden', !['disconnect', 'error'].includes(mode));
+      }
+      function hideGameOverlay() { $('#gameOverlay').classList.add('hidden'); $('#gameOverlay').dataset.mode = ''; }
+      function showDeathOverlay() { if ($('#gameOverlay').dataset.mode !== 'death') showGameOverlay('death', 'مار تو حذف شد', 'می‌توانی دوباره در همین لابی و در یک نقطهٔ امن شروع کنی.'); }
+      function sendAngle(angle) {
+        if (!Number.isFinite(angle)) return;
+        if (state.gameSocket?.readyState !== WebSocket.OPEN) return;
+        const normalized = (angle + Math.PI) % (2 * Math.PI) - Math.PI;
+        if (state.lastInputAngle !== null && Math.abs(normalized - state.lastInputAngle) < .055) return;
+        state.lastInputAngle = normalized;
+        state.gameSocket.send(JSON.stringify({ type: 'input', angle: normalized }));
+      }
+      function handlePointerMove(event) {
+        if (isTouchDevice() || state.page !== 'game') return;
+        const rect = canvas.getBoundingClientRect();
+        const angle = Math.atan2(event.clientY - (rect.top + rect.height / 2), event.clientX - (rect.left + rect.width / 2));
+        state.pointerAngle = angle; sendAngle(angle);
+      }
+      canvas.addEventListener('pointermove', handlePointerMove);
+      function setupJoystick() {
+        const joystick = $('#joystick'), knob = $('#joystickKnob');
+        const center = 58, max = 37;
+        joystick.addEventListener('pointerdown', event => {
+          event.preventDefault(); state.joystickActive = true; state.joystickPointer = event.pointerId; joystick.setPointerCapture(event.pointerId); move(event);
+        });
+        joystick.addEventListener('pointermove', event => { if (state.joystickActive && event.pointerId === state.joystickPointer) { event.preventDefault(); move(event); } });
+        const release = event => {
+          if (!state.joystickActive || event.pointerId !== state.joystickPointer) return;
+          state.joystickActive = false; state.joystickPointer = null; knob.style.transform = 'translate(0,0)';
+        };
+        joystick.addEventListener('pointerup', release); joystick.addEventListener('pointercancel', release); joystick.addEventListener('lostpointercapture', () => { state.joystickActive = false; knob.style.transform = 'translate(0,0)'; });
+        function move(event) {
+          const rect = joystick.getBoundingClientRect();
+          const dx = event.clientX - (rect.left + center), dy = event.clientY - (rect.top + center);
+          const length = Math.hypot(dx, dy) || 1; const factor = Math.min(1, max / length);
+          const x = dx * factor, y = dy * factor;
+          knob.style.transform = `translate(${x}px, ${y}px)`;
+          sendAngle(Math.atan2(y, x));
+        }
+      }
+      setupJoystick();
+
+      async function enterLobby() {
+        const button = $('#lobbyActionButton');
+        if (!state.gameReady) return;
+        if (!state.playerName) { showToast('ابتدا نام بازیکن را ذخیره کن.'); $('#playerNameInput').focus(); return; }
+        button.disabled = true; button.innerHTML = '<span>در حال ورود به لابی...</span>';
+        try {
+          let result;
+          if (state.lobby.active) {
+            try { result = await apiRequest('game', '/api/lobby/join', { method: 'POST', body: { display_name: state.playerName } }); }
+            catch (error) { if (!/404|لابی فعالی/.test(error.message)) throw error; result = await apiRequest('game', '/api/lobby/create', { method: 'POST', body: { display_name: state.playerName } }); }
+          } else {
+            result = await apiRequest('game', '/api/lobby/create', { method: 'POST', body: { display_name: state.playerName } });
+          }
+          state.gamePlayerId = result.player_id; state.gameResumeToken = result.resume_token; state.gameWorld = Number(result.world_size || 7200);
+          sessionStorage.setItem('sagsibil_snake_resume', result.resume_token);
+          showPage('game'); resizeCanvas();
+          await openGameSocket(result.ticket);
+        } catch (error) {
+          state.gameIntentionalClose = true;
+          try { state.gameSocket?.close(); } catch (_) {}
+          state.gameSocket = null;
+          state.gamePlayerId = null;
+          state.gameResumeToken = null;
+          sessionStorage.removeItem('sagsibil_snake_resume');
+          showPage('games');
+          showToast(error.message || 'ورود به لابی ناموفق بود.');
+          await refreshLobby();
+        } finally { if (state.page === 'games') button.disabled = !state.gameReady; }
+      }
+      function openGameSocket(ticket) {
+        return new Promise((resolve, reject) => {
+          state.gameIntentionalClose = false;
+          const socket = new WebSocket(`${gameWsBase()}/ws/game?ticket=${encodeURIComponent(ticket)}`);
+          state.gameSocket = socket;
+          let settled = false;
+          const timeout = setTimeout(() => { if (!settled) { settled = true; try { socket.close(); } catch (_) {} reject(new Error('مهلت اتصال به سرور بازی تمام شد.')); } }, 9000);
+          socket.onopen = () => {
+            if (!settled) { settled = true; clearTimeout(timeout); resolve(); }
+            clearInterval(state.heartbeatTimer);
+            state.heartbeatTimer = setInterval(() => { if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'ping' })); }, 5000);
+            state.reconnectAttempts = 0; hideGameOverlay();
+          };
+          socket.onmessage = event => {
+            let message; try { message = JSON.parse(event.data); } catch (_) { return; }
+            if (message.type === 'welcome') { state.gamePlayerId = message.player_id; state.gameResumeToken = message.resume_token; state.gameWorld = message.world_size || 7200; state.lastGameEventId = Number(message.event_seq || 0); state.gameEffects = []; }
+            if (message.type === 'snapshot') {
+              processGameEvents(message);
+              state.previousSnapshot = state.gameState;
+              state.previousSnapshotAt = state.lastSnapshotAt;
+              state.gameState = message;
+              state.lastSnapshotAt = performance.now();
+            }
+            if (message.type === 'pong') return;
+          };
+          socket.onerror = () => { if (!settled) { settled = true; clearTimeout(timeout); reject(new Error('اتصال WebSocket برقرار نشد.')); } };
+          socket.onclose = () => {
+            clearInterval(state.heartbeatTimer); state.heartbeatTimer = null;
+            if (!settled) { settled = true; clearTimeout(timeout); reject(new Error('اتصال بازی برقرار نشد.')); }
+            if (!state.gameIntentionalClose && state.page === 'game') scheduleReconnect();
+          };
+        });
+      }
+      function scheduleReconnect() {
+        if (state.reconnectTimer || state.gameIntentionalClose) return;
+        showGameOverlay('disconnect', 'ارتباط قطع شد', 'اتصال به جهان بازی قطع شده است. در حال تلاش برای بازگشت به همان لابی...');
+        const delay = Math.min(7000, 900 * (2 ** Math.min(state.reconnectAttempts, 3)));
+        state.reconnectAttempts++;
+        state.reconnectTimer = setTimeout(async () => { state.reconnectTimer = null; await reconnectGame(); }, delay);
+      }
+      async function reconnectGame() {
+        if (!state.gameResumeToken) { showGameOverlay('error', 'نشست بازی پیدا نشد', 'برای ورود دوباره به لابی برگرد.'); return; }
+        try {
+          const result = await apiRequest('game', '/api/lobby/reconnect', { method: 'POST', body: { resume_token: state.gameResumeToken } });
+          state.gamePlayerId = result.player_id; await openGameSocket(result.ticket);
+        } catch (error) {
+          // A browser refresh can reach the API a moment before the server
+          // observes the old WebSocket closing. Retry the transient 409.
+          if (error.status === 409 && state.reconnectAttempts < 4 && !state.gameIntentionalClose) {
+            state.reconnectAttempts++;
+            showGameOverlay('disconnect', 'در حال بازیابی اتصال', 'سرور هنوز اتصال قبلی را آزاد نکرده؛ دوباره تلاش می‌کنیم...');
+            state.reconnectTimer = setTimeout(() => { state.reconnectTimer = null; reconnectGame(); }, 750);
+            return;
+          }
+          showGameOverlay('error', 'لابی دیگر در دسترس نیست', 'مهلت بازگشت تمام شده یا لابی بسته شده است.');
+          $('#returnGamesButton').classList.remove('hidden');
+        }
+      }
+      $('#lobbyActionButton').addEventListener('click', enterLobby);
+      $('#respawnButton').addEventListener('click', () => { if (state.gameSocket?.readyState === WebSocket.OPEN) { state.gameSocket.send(JSON.stringify({ type: 'respawn' })); hideGameOverlay(); } });
+      $('#reconnectButton').addEventListener('click', () => { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; reconnectGame(); });
+      $('#returnGamesButton').addEventListener('click', () => exitGame());
+      async function exitGame() {
+        state.gameIntentionalClose = true; clearTimeout(state.reconnectTimer); state.reconnectTimer = null; clearInterval(state.heartbeatTimer); state.heartbeatTimer = null;
+        if (state.gameResumeToken) {
+          try { await apiRequest('game', '/api/lobby/leave', { method: 'POST', body: { resume_token: state.gameResumeToken } }); } catch (_) {}
+        } else if (state.gameSocket?.readyState === WebSocket.OPEN) {
+          try { state.gameSocket.send(JSON.stringify({ type: 'leave' })); } catch (_) {}
+        }
+        try { state.gameSocket?.close(1000, 'player left'); } catch (_) {}
+        state.gameSocket = null; state.gameState = null; state.gamePlayerId = null; state.gameResumeToken = null; state.lastInputAngle = null; state.lastGameEventId = 0; state.gameEffects = [];
+        sessionStorage.removeItem('sagsibil_snake_resume'); hideGameOverlay(); showPage('games'); await refreshLobby();
+      }
+      $('#exitGameButton').addEventListener('click', exitGame);
+      window.addEventListener('resize', () => { if (state.page === 'game') resizeCanvas(); });
+      window.addEventListener('pagehide', () => {
+        // Also clear rendered messages so a BFCache restore cannot resurrect them.
+        clearInMemoryChat();
+      });
+      window.addEventListener('beforeunload', () => {
+        clearInMemoryChat();
+        state.gameIntentionalClose = true;
+        try { state.gameSocket?.close(1000, 'page closed'); } catch (_) {}
+        try { state.statusSocket?.close(); } catch (_) {}
+      });
+
+      // ----------------------------- Nav ------------------------------
+      $$('[data-go]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.go)));
+      $$('[data-nav]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.nav)));
+
+      // A reconnect token is only used for an accidental short disconnect.
+      // Deliberate exit always clears it on the server and in sessionStorage.
+      async function boot() {
+        const query = new URLSearchParams(window.location.search);
+        const openTarget = query.get('open');
+        if (query.has('open')) {
+          query.delete('open');
+          const clean = `${window.location.pathname}${query.toString() ? `?${query}` : ''}${window.location.hash}`;
+          history.replaceState(null, '', clean);
+        }
+        loadPlayerName();
+        const savedResumeToken = sessionStorage.getItem('sagsibil_snake_resume');
+        if (savedResumeToken && openTarget === 'game') {
+          state.gameResumeToken = savedResumeToken;
+          showPage('game');
+          resizeCanvas();
+          state.reconnectAttempts = 0;
+          setTimeout(() => reconnectGame(), 300);
+        } else if (openTarget === 'games') {
+          showPage('games');
+        } else {
+          showPage('chat');
+        }
+        resizeCanvas();
+        if (state.page === 'game') startGameRendering();
+      }
+      boot();
+    })();
+  </script>
+</body>
+</html>
