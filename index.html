@@ -1290,6 +1290,31 @@
     .arcade-end-back { color:#e0e5e8;background:transparent;border:1px solid rgba(255,255,255,.17); }
     .arcade-end-back:hover { background:rgba(255,255,255,.07); }
     @keyframes arcade-end-in { from{opacity:0}to{opacity:1} }
+    .towerstack-end-overlay { display:none;position:absolute;inset:0;z-index:96;align-items:center;justify-content:center;padding:22px;background:rgba(7,13,16,.78);backdrop-filter:blur(11px);pointer-events:auto;isolation:isolate; }
+    .towerstack-end-overlay.visible { display:flex;animation:towerstack-end-in .34s cubic-bezier(.18,.72,.2,1) both; }
+    .towerstack-end-card { width:min(90vw,370px);padding:25px 22px 20px;text-align:center;color:#eef4f5;background:linear-gradient(150deg,rgba(37,49,53,.99),rgba(22,31,35,.99));border:1px solid rgba(156,202,213,.25);border-radius:18px;box-shadow:0 22px 65px rgba(0,0,0,.48),0 0 34px rgba(111,171,184,.08);transform-origin:center;animation:towerstack-card-in .42s cubic-bezier(.18,.8,.2,1) both; }
+    .towerstack-end-eyebrow { color:#9fc6d1;font:700 9px Arial,sans-serif;letter-spacing:2.1px; }
+    .towerstack-end-mark { height:47px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;margin:12px auto 10px;filter:drop-shadow(0 5px 8px rgba(0,0,0,.28)); }
+    .towerstack-end-mark span { display:block;height:9px;border-radius:3px;background:linear-gradient(180deg,#c8e0e5,#7395a0);box-shadow:0 3px 0 rgba(26,42,47,.85); }
+    .towerstack-end-mark span:nth-child(1){width:34px;transform:translateX(5px)}
+    .towerstack-end-mark span:nth-child(2){width:47px;transform:translateX(-2px)}
+    .towerstack-end-mark span:nth-child(3){width:61px;transform:translateX(3px)}
+    .towerstack-end-card h2 { margin:7px 0 8px;font:900 20px Tahoma,Arial,sans-serif;color:#f4f8f8; }
+    .towerstack-end-card p { margin:0 auto 17px;color:#bdcbd0;font:11px/1.9 Tahoma,Arial,sans-serif; }
+    .towerstack-end-stats { display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 17px; }
+    .towerstack-end-stats div { padding:12px 8px 10px;border:1px solid rgba(173,211,219,.13);border-radius:12px;background:rgba(255,255,255,.035); }
+    .towerstack-end-stats small { display:block;color:#9eafb5;font:10px Tahoma,Arial,sans-serif;margin-bottom:6px; }
+    .towerstack-end-stats strong { display:block;color:#f0f7f8;font:800 22px Arial,sans-serif;direction:ltr; }
+    .towerstack-end-actions { display:flex;flex-direction:column;gap:8px; }
+    .towerstack-end-actions button { min-height:43px;border-radius:10px;padding:0 14px;font:800 11px Tahoma,Arial,sans-serif;cursor:pointer;transition:transform .16s ease,filter .16s ease,background .16s ease; }
+    .towerstack-end-actions button:active { transform:scale(.975); }
+    .towerstack-end-restart { color:#14252a;background:linear-gradient(110deg,#b8dce4,#8fb9c5);border:1px solid rgba(204,237,243,.55);box-shadow:0 7px 20px rgba(102,164,179,.12); }
+    .towerstack-end-restart:hover { filter:brightness(1.08); }
+    .towerstack-end-back { color:#d5e0e3;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.16); }
+    .towerstack-end-back:hover { background:rgba(255,255,255,.07); }
+    @keyframes towerstack-end-in { from{opacity:0}to{opacity:1} }
+    @keyframes towerstack-card-in { from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)} }
+    @media(prefers-reduced-motion:reduce){.towerstack-end-overlay.visible,.towerstack-end-card{animation:none!important}.towerstack-end-actions button{transition:none!important}}
     #gamePage.arcade-mode.pong-mode .game-top-score { display:none !important; }
     .arcade-hint.reaction-pop { animation:pong-line-in .24s ease-out both; }
     @keyframes pong-line-in { from{opacity:.3;transform:translate(-50%,5px)} to{opacity:1;transform:translate(-50%,0)} }
@@ -1373,6 +1398,10 @@
     #gamePage.is-loading.is-revealing .game-canvas,#gamePage.is-loading.is-revealing .arcade-canvas {
       filter:grayscale(0) saturate(1) blur(0) brightness(1);opacity:1;transform:scale(1);
       transition:filter .78s cubic-bezier(.2,.72,.18,1),opacity .78s cubic-bezier(.2,.72,.18,1),transform .78s cubic-bezier(.2,.72,.18,1); }
+    /* Chess has DOM pieces rather than a canvas, so dim and blur its live shell beneath the grey skeleton as well. */
+    #gamePage.is-loading.chess-mode .chess-game-shell { filter:grayscale(1) saturate(.12) blur(4.5px) brightness(.62);opacity:.78;transition:none; }
+    #gamePage.is-loading.is-revealing.chess-mode .chess-game-shell { filter:none;opacity:1;transition:filter .78s cubic-bezier(.2,.72,.18,1),opacity .78s cubic-bezier(.2,.72,.18,1); }
+    #gameLoading[data-game="chess"] .sk-top-right .sk-score { width:31px;height:31px;flex:0 0 31px;border-radius:9px; }
     /* Only the real HUD placeholders remain in the overlay; the playfield
        itself is the live blurred game canvas below, not a static mock image. */
     .sk-scene > :not(.sk-bottom) { display:none !important; }
@@ -1389,9 +1418,25 @@
       .game-loading::before{animation:none!important}#gamePage.is-loading .game-canvas,#gamePage.is-loading .arcade-canvas,
       #gamePage.is-loading.is-revealing .game-canvas,#gamePage.is-loading.is-revealing .arcade-canvas{transition-duration:.01ms!important;filter:none;}
       #gamePage.is-loading.is-revealing .game-top-controls,#gamePage.is-loading.is-revealing .game-top-info{animation:none!important;}
+      #gamePage.is-loading.chess-mode .chess-game-shell,#gamePage.is-loading.is-revealing.chess-mode .chess-game-shell{transition-duration:.01ms!important;filter:none;}
     }
 
   
+
+    /* Tower Stack icon follows the exact shared game-tile color behavior. */
+    #gamesPage .towerstack-menu-art { color:#fff; }
+    #gamesPage .towerstack-menu-art svg { filter:drop-shadow(0 3px 4px rgba(0,0,0,.24)); }
+    #gamesPage .game-tile:nth-child(6){animation-delay:.275s}
+    .sk-tower-skeleton { width:min(80%,360px);height:150px;flex-direction:column;gap:6px; }
+    .sk-tower-skeleton i { display:block;width:var(--sw);height:19px;border-radius:4px;background:linear-gradient(180deg,#687b80,#414c4e);border:1px solid rgba(200,225,230,.16);box-shadow:0 4px 0 #252d30,0 8px 14px rgba(0,0,0,.16);transform:skewY(-7deg); }
+    .sk-tower-skeleton i:nth-child(1){--sw:38%;margin-left:-3%;}
+    .sk-tower-skeleton i:nth-child(2){--sw:50%;margin-left:3%;}
+    .sk-tower-skeleton i:nth-child(3){--sw:63%;margin-left:-2%;}
+    .sk-tower-skeleton i:nth-child(4){--sw:76%;margin-left:2%;}
+    .sk-tower-skeleton span { width:88%;height:8px;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(5px);margin-top:5px; }
+    #gamePage.arcade-mode.towerstack-mode .arcade-controls { display:none !important; }
+    #gamePage.arcade-mode.towerstack-mode .arcade-hud .arcade-scorebox { border-color:rgba(142,190,204,.20); }
+    @media(prefers-reduced-motion:reduce){#gamesPage .towerstack-menu-art svg{filter:none;}}
 
     /* Chess — one-player mode, with a restrained 2.5D board and raised pieces. */
     #gamesPage .chess-menu-art { color:#b8d2cf; }
@@ -1442,12 +1487,12 @@
     .chess-player-state { margin-inline-start:auto;padding:4px 7px;border-radius:7px;color:#aebbb4;background:rgba(0,0,0,.17);font:8px Tahoma,Arial,sans-serif;white-space:nowrap; }
     .chess-player-row.is-active .chess-player-state { color:#e4eddf;background:rgba(157,196,166,.14); }
     .chess-board-stage { width:100%;flex:1 1 auto;min-height:0;display:grid;place-items:center;position:relative; }
-    .chess-perspective { width:min(88vw,620px,calc((100dvh - 175px) / .95));aspect-ratio:1.13;display:grid;place-items:center;perspective:1150px;perspective-origin:50% 42%; }
+    .chess-perspective { width:min(88vw,620px,calc((100dvh - 175px) / .95));aspect-ratio:1;display:grid;place-items:center;perspective:1150px;perspective-origin:50% 42%; }
     .chess-board-frame {
       position:relative;width:100%;aspect-ratio:1;padding:clamp(6px,1.55vw,11px);border-radius:15px;
       background:linear-gradient(145deg,#77847c 0%,#303d3b 12%,#182220 72%,#0f1716 100%);
       border:1px solid rgba(215,228,211,.31);box-shadow:0 20px 34px rgba(0,0,0,.40),0 5px 0 #111b19,0 10px 0 #26332f,0 0 0 1px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.25);
-      transform:rotateX(28deg) rotateZ(-.7deg);transform-style:preserve-3d;transform-origin:50% 50%;
+      transform:rotateX(18deg);transform-style:preserve-3d;transform-origin:50% 50%;
     }
     .chess-board-frame::before { content:"";position:absolute;inset:2px;border-radius:12px;pointer-events:none;transform:translateZ(-7px) translateY(7px);background:#101917;box-shadow:0 7px 10px rgba(0,0,0,.35); }
     .chess-board-frame::after { content:"";position:absolute;inset:4px;border:1px solid rgba(225,229,211,.13);border-radius:10px;pointer-events:none;transform:translateZ(2px); }
@@ -1504,16 +1549,89 @@
     .chess-primary-button { border:1px solid #d5dfcc;background:linear-gradient(135deg,#d4ddc9,#aebfae);color:#1d2a25; }
     .chess-secondary-button { border:1px solid rgba(226,233,222,.19);background:transparent;color:#e3e8df; }
     .chess-result-actions { display:flex;flex-direction:column;gap:8px; }
+    /* Chess difficulty picker: a stacked, chess-themed entry screen. */
+    #gamePage.chess-selecting #gamePauseButton,
+    #gamePage.chess-selecting #gameRestartButton { opacity:0;pointer-events:none;transform:translateY(-4px); }
+    .chess-difficulty-screen { position:absolute;z-index:55;inset:0;display:flex;align-items:center;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:58px 18px max(18px,var(--safe-bottom));background:radial-gradient(ellipse at 50% 28%,rgba(117,151,132,.24),transparent 45%),radial-gradient(ellipse at 50% 100%,rgba(116,140,113,.12),transparent 55%),linear-gradient(155deg,rgba(16,24,22,.97),rgba(25,34,31,.985) 48%,rgba(13,20,19,.99));backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px); }
+    .chess-difficulty-screen[hidden] { display:none !important; }
+    .chess-difficulty-screen::before { content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:linear-gradient(90deg,transparent 49.7%,rgba(222,230,211,.18) 50%,transparent 50.3%),linear-gradient(0deg,transparent 49.7%,rgba(222,230,211,.12) 50%,transparent 50.3%);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 78%); }
+    .chess-difficulty-content { position:relative;width:min(100%,390px);display:flex;flex-direction:column;align-items:stretch;gap:0;margin:auto; }
+    .chess-difficulty-heading { text-align:center;margin:0 0 19px;animation:chess-picker-heading .6s cubic-bezier(.18,.8,.22,1) both; }
+    .chess-difficulty-kicker { display:inline-flex;align-items:center;gap:8px;color:#b6c9b7;font:800 8px Arial,sans-serif;letter-spacing:2.5px;text-transform:uppercase; }
+    .chess-difficulty-kicker::before,.chess-difficulty-kicker::after { content:"";width:22px;height:1px;background:linear-gradient(90deg,transparent,rgba(191,211,186,.65)); }
+    .chess-difficulty-kicker::after { transform:scaleX(-1); }
+    .chess-difficulty-heading h2 { margin:9px 0 5px;color:#f0eee3;font:800 clamp(19px,5vw,23px) Tahoma,Arial,sans-serif;letter-spacing:.1px;text-shadow:0 3px 18px rgba(0,0,0,.25); }
+    .chess-difficulty-heading p { margin:0;color:#aab9ae;font:10px/1.8 Tahoma,Arial,sans-serif; }
+    .chess-difficulty-stack { display:flex;flex-direction:column;gap:10px;perspective:900px; }
+    .chess-difficulty-option { position:relative;width:100%;min-height:82px;display:grid;grid-template-columns:53px minmax(0,1fr) 42px;align-items:center;gap:11px;padding:11px 13px;text-align:right;direction:rtl;border:1px solid rgba(202,220,203,.15);border-radius:13px;overflow:hidden;background:linear-gradient(115deg,rgba(62,77,69,.88),rgba(35,47,42,.96) 55%,rgba(28,39,35,.98));box-shadow:0 8px 20px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.055);color:#f0eee5;cursor:pointer;transform:translateY(18px) rotateX(-5deg);opacity:0;animation:chess-difficulty-card-in .58s cubic-bezier(.18,.84,.22,1) forwards;transition:border-color .2s ease,background .2s ease,box-shadow .2s ease,transform .2s ease; -webkit-tap-highlight-color:transparent; }
+    .chess-difficulty-option:nth-child(1){animation-delay:.08s}.chess-difficulty-option:nth-child(2){animation-delay:.17s}.chess-difficulty-option:nth-child(3){animation-delay:.26s}
+    .chess-difficulty-option::before { content:"";position:absolute;inset:0;pointer-events:none;opacity:.58;background:linear-gradient(115deg,transparent 0 34%,rgba(255,255,255,.045) 50%,transparent 70%);transform:translateX(-110%);transition:transform .55s ease; }
+    .chess-difficulty-option::after { content:"";position:absolute;inset-inline-start:0;top:14px;bottom:14px;width:2px;border-radius:2px;background:linear-gradient(180deg,transparent,#b9cbb5,transparent);opacity:.42; }
+    .chess-difficulty-option:hover,.chess-difficulty-option:focus-visible { outline:none;border-color:rgba(196,218,194,.46);background:linear-gradient(115deg,rgba(77,96,84,.96),rgba(42,57,49,.98) 55%,rgba(31,44,38,.99));box-shadow:0 12px 27px rgba(0,0,0,.27),0 0 0 1px rgba(177,207,180,.08),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(-2px) rotateX(0); }
+    .chess-difficulty-option:hover::before,.chess-difficulty-option:focus-visible::before { transform:translateX(110%); }
+    .chess-difficulty-option:active { transform:translateY(1px) scale(.988); }
+    .chess-difficulty-piece { width:49px;height:55px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,rgba(206,220,201,.16),rgba(135,161,144,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.10); }
+    .chess-difficulty-piece img { width:39px;height:48px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28));pointer-events:none; }
+    .chess-difficulty-copy { min-width:0;display:flex;flex-direction:column;gap:4px; }
+    .chess-difficulty-copy small { color:#a9bcae;font:800 7px Arial,sans-serif;letter-spacing:1.7px; }
+    .chess-difficulty-copy strong { color:#f4f0e5;font:800 13px Tahoma,Arial,sans-serif; }
+    .chess-difficulty-copy em { color:#b4c0b6;font:9px/1.55 Tahoma,Arial,sans-serif;font-style:normal; }
+    .chess-difficulty-meter { display:flex;align-items:flex-end;justify-content:center;gap:3px;height:29px; }
+    .chess-difficulty-meter i { width:4px;height:8px;border-radius:4px;background:rgba(195,211,192,.20);box-shadow:0 0 0 1px rgba(0,0,0,.08); }
+    .chess-difficulty-meter i:nth-child(2){height:15px}.chess-difficulty-meter i:nth-child(3){height:22px}
+    .chess-difficulty-option[data-chess-difficulty="easy"] .chess-difficulty-meter i:nth-child(1),
+    .chess-difficulty-option[data-chess-difficulty="normal"] .chess-difficulty-meter i:nth-child(-n+2),
+    .chess-difficulty-option[data-chess-difficulty="hard"] .chess-difficulty-meter i { background:linear-gradient(180deg,#d0d9bd,#91aa99);box-shadow:0 0 8px rgba(160,194,166,.18); }
+    .chess-difficulty-footer { margin:16px 0 0;text-align:center;color:#87998e;font:8px/1.8 Tahoma,Arial,sans-serif;animation:chess-picker-heading .75s .3s both; }
+    .chess-difficulty-footer span { color:#d1d6c7; }
+    @keyframes chess-picker-heading { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes chess-difficulty-card-in { 0%{opacity:0;transform:translateY(20px) rotateX(-6deg)} 100%{opacity:1;transform:translateY(0) rotateX(0)} }
+    @media(max-width:420px) { .chess-difficulty-screen{padding-left:15px;padding-right:15px}.chess-difficulty-option{min-height:76px;grid-template-columns:48px minmax(0,1fr) 33px;gap:9px;padding:9px 10px}.chess-difficulty-piece{width:45px;height:51px}.chess-difficulty-piece img{width:35px;height:44px}.chess-difficulty-copy strong{font-size:12px}.chess-difficulty-copy em{font-size:8px} }
+    @media(max-height:560px) { .chess-difficulty-screen{align-items:flex-start;padding-top:50px}.chess-difficulty-heading{margin-bottom:10px}.chess-difficulty-heading h2{font-size:18px;margin:5px 0 2px}.chess-difficulty-stack{gap:7px}.chess-difficulty-option{min-height:66px;padding:7px 10px}.chess-difficulty-piece{height:45px}.chess-difficulty-piece img{height:41px}.chess-difficulty-footer{margin-top:8px} }
+    @media(prefers-reduced-motion:reduce){.chess-difficulty-heading,.chess-difficulty-option,.chess-difficulty-footer{animation:none;opacity:1;transform:none}.chess-difficulty-option,.chess-difficulty-option::before{transition:none}}
     .chess-promotion-options { display:grid;grid-template-columns:repeat(4,1fr);gap:8px; }
     .chess-promotion-options button { min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid rgba(219,232,218,.17);border-radius:10px;background:rgba(255,255,255,.055);color:#f5f0e2;cursor:pointer; }
     .chess-promotion-options button .chess-promotion-piece { width:43px;height:48px;display:grid;place-items:center; }
     .chess-promotion-options button .chess-piece { width:100%;height:100%;transform:none; }
     .chess-promotion-options button span:last-child { color:#c3d0c4;font:8px Tahoma,Arial,sans-serif; }
-    .sk-chess-skeleton { position:absolute;inset:6% 3% 12%;display:grid;place-items:center; }
-    .sk-chess-skeleton-board { width:min(72vw,58vh,430px);aspect-ratio:1;border:8px solid #3c4947;border-radius:12px;background:repeating-conic-gradient(#586a67 0 25%,#a09b86 0 50%) 0 0/25% 25%;box-shadow:0 15px 32px rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.08);transform:perspective(900px) rotateX(28deg) rotateZ(-.7deg); }
+    /* Chess skeleton mirrors the complete live layout, including both player rows and the exact square board footprint. */
+    .sk-chess-layout { position:absolute;inset:0 0 max(9px,var(--safe-bottom));display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;padding:10px 8px 8px; }
+    .sk-scene.is-active[data-skeleton-scene="chess"] > .sk-chess-layout { display:flex !important; }
+    .sk-chess-player { width:min(90vw,620px);min-height:42px;flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:5px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.065);background:linear-gradient(120deg,rgba(64,69,71,.93),rgba(48,53,55,.92));box-shadow:0 6px 18px rgba(0,0,0,.14); }
+    .sk-chess-avatar { width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:#62686b; }
+    .sk-chess-identity { display:flex;flex-direction:column;gap:5px;width:60px;flex:0 0 60px; }
+    .sk-chess-identity i { display:block;height:6px;border-radius:5px;background:#62686b; }
+    .sk-chess-identity i:last-child { width:72%;height:5px;background:#50575a; }
+    .sk-chess-captured { flex:1;min-width:0;display:flex;gap:3px;align-items:center;overflow:hidden; }
+    .sk-chess-captured i { width:10px;height:14px;flex:0 0 10px;border-radius:4px 4px 3px 3px;background:#555c5f;opacity:.9; }
+    .sk-chess-state { width:43px;height:17px;flex:0 0 43px;border-radius:6px;background:#50575a; }
+    .sk-chess-stage { width:100%;flex:1 1 auto;min-height:0;display:grid;place-items:center;position:relative; }
+    .sk-chess-perspective { width:min(88vw,620px,calc((100dvh - 205px) / .95));aspect-ratio:1;display:grid;place-items:center;perspective:1150px;perspective-origin:50% 42%; }
+    .sk-chess-skeleton-board { position:relative;width:100%;aspect-ratio:1;border:clamp(6px,1.55vw,11px) solid #51585b;border-radius:15px;background:repeating-conic-gradient(#646a6d 0 25%,#4c5255 0 50%) 0 0/25% 25%;box-shadow:0 20px 34px rgba(0,0,0,.32),0 5px 0 #393f42,0 10px 0 #4a5053,0 0 0 1px rgba(255,255,255,.055),inset 0 1px 0 rgba(255,255,255,.10);transform:rotateX(18deg);transform-origin:50% 50%; }
+    .sk-chess-skeleton-board::after { content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.06);pointer-events:none; }
+    .sk-chess-footer { width:min(90vw,620px);flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:35px; }
+    .sk-chess-status { width:38%;height:7px;border-radius:5px;background:#565d60; }
+    .sk-chess-history { width:58%;display:flex;justify-content:center;gap:6px; }
+    .sk-chess-history i { width:24%;height:13px;border-radius:5px;background:#454c4f; }
+    /* Tower Stack intentionally keeps only the blurred/dimmed live game underlay while loading. */
+    .sk-scene[data-skeleton-scene="towerstack"] .sk-tower-skeleton { display:none !important; }
+    @media(max-width:720px) {
+      .sk-chess-layout { padding-left:8px;padding-right:8px;gap:5px; }
+      .sk-chess-player { width:min(92vw,620px);min-height:39px;padding:4px 8px; }
+      .sk-chess-avatar { width:27px;height:27px;flex-basis:27px; }
+      .sk-chess-perspective { width:min(89vw,620px,calc((100dvh - 195px) / .95)); }
+      .sk-chess-footer { width:94vw;min-height:31px; }
+    }
+    @media(max-height:650px) {
+      .sk-chess-layout { padding-top:6px;padding-bottom:5px;gap:3px; }
+      .sk-chess-player { min-height:34px; }
+      .sk-chess-avatar { width:23px;height:23px;flex-basis:23px; }
+      .sk-chess-perspective { width:min(76vw,calc((100dvh - 160px) / .95),510px); }
+      .sk-chess-footer { min-height:26px;gap:4px; }
+    }
     @media(max-width:720px) {
       .chess-game-shell { padding-left:8px;padding-right:8px;gap:2px; }
-      .chess-perspective { width:min(89vw,620px,calc((100dvh - 174px) / .95)); }
+      .chess-perspective { width:min(89vw,620px,calc((100dvh - 168px) / .95));aspect-ratio:1; }
       .chess-player-row { width:min(92vw,620px);min-height:39px;padding:4px 8px; }
       .chess-player-avatar { width:27px;height:27px;flex-basis:27px;font-size:24px; }
       .chess-player-identity strong { font-size:10px; }.chess-player-identity small { font-size:7px; }
@@ -1526,7 +1644,7 @@
       .chess-game-shell { padding-top:calc(max(45px,var(--safe-top) + 40px));padding-bottom:max(6px,var(--safe-bottom));gap:0; }
       .chess-player-row { min-height:34px; }
       .chess-player-avatar { width:23px;height:23px;flex-basis:23px;font-size:21px; }
-      .chess-perspective { width:min(76vw,calc((100dvh - 137px) / .95),510px); }
+      .chess-perspective { width:min(76vw,calc((100dvh - 137px) / .95),510px);aspect-ratio:1; }
       .chess-footer { min-height:31px; }
       .chess-status-line { font-size:8px; }
     }
@@ -1585,6 +1703,10 @@
             <button class="game-tile" type="button" data-game="pong" aria-label="شروع Pong">
               <span class="game-tile-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 5v38" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity=".55"/><rect x="7" y="12" width="5" height="24" rx="2.5" fill="currentColor"/><rect x="36" y="12" width="5" height="24" rx="2.5" fill="currentColor"/><circle cx="25" cy="24" r="4" fill="currentColor"/></svg></span>
               <span class="game-tile-title">PONG</span>
+            </button>
+            <button class="game-tile towerstack-menu-tile" type="button" data-game="towerstack" aria-label="Start Tower Stack">
+              <span class="game-tile-art towerstack-menu-art" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M8 34.5 24 29l16 5.5-16 5.5-16-5.5Z" fill="currentColor" opacity=".55"/><path d="m11 24 13-4.5L37 24l-13 4.5L11 24Z" fill="currentColor" opacity=".78"/><path d="m15 13.5 9-3 9 3-9 3-9-3Z" fill="currentColor"/><path d="M8 34.5V40L24 45l16-5v-5.5M11 24v5l13 4.5L37 29v-5M15 13.5v5l9 3 9-3v-5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+              <span class="game-tile-title">TOWER STACK</span>
             </button>
             <button class="game-tile chess-menu-tile" type="button" data-game="chess" aria-label="Start Chess">
               <span class="game-tile-art chess-menu-art" aria-hidden="true"><img class="chess-menu-piece" src="https://cdn.jsdelivr.net/gh/LexLuengas/chessnut-pieces@master/wP.svg" data-fallback="https://raw.githubusercontent.com/LexLuengas/chessnut-pieces/master/wP.svg" alt="" draggable="false"></span>
@@ -1663,7 +1785,21 @@
             <div class="sk-bottom"><i class="sk-shape sk-hint"></i></div>
           </section>
           <section class="sk-scene" data-skeleton-scene="chess" aria-hidden="true">
-            <div class="sk-bottom sk-chess-skeleton"><div class="sk-chess-skeleton-board"></div></div>
+            <div class="sk-chess-layout">
+              <div class="sk-chess-player" aria-hidden="true">
+                <i class="sk-chess-avatar"></i><span class="sk-chess-identity"><i></i><i></i></span>
+                <span class="sk-chess-captured"><i></i><i></i><i></i><i></i><i></i><i></i></span><i class="sk-chess-state"></i>
+              </div>
+              <div class="sk-chess-stage"><div class="sk-chess-perspective"><div class="sk-chess-skeleton-board"></div></div></div>
+              <div class="sk-chess-player" aria-hidden="true">
+                <i class="sk-chess-avatar"></i><span class="sk-chess-identity"><i></i><i></i></span>
+                <span class="sk-chess-captured"><i></i><i></i><i></i><i></i></span><i class="sk-chess-state"></i>
+              </div>
+              <div class="sk-chess-footer"><i class="sk-chess-status"></i><span class="sk-chess-history"><i></i><i></i><i></i></span></div>
+            </div>
+          </section>
+          <section class="sk-scene" data-skeleton-scene="towerstack" aria-hidden="true">
+            <div class="sk-bottom sk-tower-skeleton"><i></i><i></i><i></i><i></i><span></span></div>
           </section>
         </div>
         <canvas class="game-canvas" id="gameCanvas" aria-label="صفحه بازی مار"></canvas>
@@ -1697,10 +1833,53 @@
             </div>
           </div>
         </div>
+        <div class="towerstack-end-overlay" id="towerStackEndOverlay" aria-hidden="true">
+          <div class="towerstack-end-card" role="dialog" aria-modal="true" aria-labelledby="towerStackEndTitle">
+            <span class="towerstack-end-eyebrow">TOWER STACK · GAME OVER</span>
+            <div class="towerstack-end-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+            <h2 id="towerStackEndTitle">برج فرو ریخت!</h2>
+            <p id="towerStackEndMessage">این بار برجت تا اینجا بالا آمد. یک بار دیگر امتحان کن.</p>
+            <div class="towerstack-end-stats">
+              <div><small>طبقه‌های ساخته‌شده</small><strong id="towerStackFinalScore">0</strong></div>
+              <div><small>بهترین رکورد</small><strong id="towerStackBestScore">0</strong></div>
+            </div>
+            <div class="towerstack-end-actions">
+              <button class="towerstack-end-restart" id="towerStackEndRestartButton" type="button">دوباره بازی کن</button>
+              <button class="towerstack-end-back" id="towerStackEndBackButton" type="button">بازگشت به بازی‌ها</button>
+            </div>
+          </div>
+        </div>
         <section class="chess-game-shell" id="chessGameShell" aria-label="بازی شطرنج با بات">
+          <div class="chess-difficulty-screen" id="chessDifficultyScreen" hidden>
+            <div class="chess-difficulty-content">
+              <header class="chess-difficulty-heading">
+                <span class="chess-difficulty-kicker">CHESS · SELECT YOUR LEVEL</span>
+                <h2>حریفت رو انتخاب کن</h2>
+                <p>سه سطح متفاوت؛ یک صفحه، یک رقابت تازه.</p>
+              </header>
+              <div class="chess-difficulty-stack" role="group" aria-label="انتخاب درجه سختی شطرنج">
+                <button class="chess-difficulty-option" type="button" data-chess-difficulty="easy" aria-label="شروع شطرنج در سطح مبتدی">
+                  <span class="chess-difficulty-piece" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/LexLuengas/chessnut-pieces@master/wP.svg" data-fallback="https://raw.githubusercontent.com/LexLuengas/chessnut-pieces/master/wP.svg" alt="" draggable="false"></span>
+                  <span class="chess-difficulty-copy"><small>LEVEL 01 · WARM UP</small><strong>مبتدی</strong><em>برای شروع؛ بات فرصت‌های بیشتری می‌دهد.</em></span>
+                  <span class="chess-difficulty-meter" aria-hidden="true"><i></i><i></i><i></i></span>
+                </button>
+                <button class="chess-difficulty-option" type="button" data-chess-difficulty="normal" aria-label="شروع شطرنج در سطح متوسط">
+                  <span class="chess-difficulty-piece" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/LexLuengas/chessnut-pieces@master/wN.svg" data-fallback="https://raw.githubusercontent.com/LexLuengas/chessnut-pieces/master/wN.svg" alt="" draggable="false"></span>
+                  <span class="chess-difficulty-copy"><small>LEVEL 02 · BALANCED</small><strong>متوسط</strong><em>حریفی متعادل با بازی منطقی و تاکتیکی.</em></span>
+                  <span class="chess-difficulty-meter" aria-hidden="true"><i></i><i></i><i></i></span>
+                </button>
+                <button class="chess-difficulty-option" type="button" data-chess-difficulty="hard" aria-label="شروع شطرنج در سطح حرفه‌ای">
+                  <span class="chess-difficulty-piece" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/LexLuengas/chessnut-pieces@master/wQ.svg" data-fallback="https://raw.githubusercontent.com/LexLuengas/chessnut-pieces/master/wQ.svg" alt="" draggable="false"></span>
+                  <span class="chess-difficulty-copy"><small>LEVEL 03 · MASTER</small><strong>حرفه‌ای</strong><em>محاسبهٔ عمیق‌تر و پاسخ‌های سخت‌گیرانه‌تر.</em></span>
+                  <span class="chess-difficulty-meter" aria-hidden="true"><i></i><i></i><i></i></span>
+                </button>
+              </div>
+              <p class="chess-difficulty-footer">تو با <span>مهره‌های سفید</span> بازی می‌کنی · بات با مهره‌های سیاه</p>
+            </div>
+          </div>
           <div class="chess-player-row chess-player-bot" id="chessBotPlayer">
             <span class="chess-player-avatar bot-avatar" aria-hidden="true">♚</span>
-            <div class="chess-player-identity"><strong>بات</strong><small>مهره‌های سیاه</small></div>
+            <div class="chess-player-identity"><strong>بات</strong><small id="chessBotLevel">مهره‌های سیاه</small></div>
             <div class="chess-captured" id="chessBotCaptured" aria-label="مهره‌های گرفته‌شده توسط بات"></div>
             <span class="chess-player-state" id="chessBotState">حریف</span>
           </div>
@@ -2452,7 +2631,7 @@
       }
       function startGameRendering() {
         if (state.activeGame === 'snake') {
-          $('#gamePage').classList.remove('arcade-mode','chess-mode');
+          $('#gamePage').classList.remove('arcade-mode','chess-mode','towerstack-mode');
           $('#gamePauseButton').setAttribute('aria-label','توقف بازی');
           setGamePauseIcon(false);
           window.SagsibilArcade?.stop();
@@ -2463,7 +2642,7 @@
         window.SagsibilSnake?.stop();
         if (state.activeGame === 'chess') {
           window.SagsibilArcade?.stop();
-          $('#gamePage').classList.remove('arcade-mode');
+          $('#gamePage').classList.remove('arcade-mode','towerstack-mode');
           $('#gamePage').classList.add('chess-mode');
           setGamePauseIcon(false);
           $('#gamePauseButton').setAttribute('aria-label','توقف بازی');
@@ -2472,6 +2651,7 @@
         }
         window.SagsibilChess?.stop();
         $('#gamePage').classList.remove('chess-mode');
+        $('#gamePage').classList.toggle('towerstack-mode', state.activeGame === 'towerstack');
         $('#gamePage').classList.add('arcade-mode');
         setGamePauseIcon(false);
         window.SagsibilArcade?.start(state.activeGame);
@@ -2480,7 +2660,7 @@
         window.SagsibilSnake?.stop();
         window.SagsibilArcade?.stop();
         window.SagsibilChess?.stop();
-        $('#gamePage').classList.remove('arcade-mode','chess-mode');
+        $('#gamePage').classList.remove('arcade-mode','chess-mode','towerstack-mode');
       }
       $('#lobbyActionButton').addEventListener('click', () => {
         if (!state.playerName) {
@@ -2499,6 +2679,12 @@
         if (state.page === 'game' && state.activeGame !== 'snake') window.SagsibilArcade?.restart();
       });
       $('#arcadeEndBackButton').addEventListener('click', () => showPage('games'));
+      $('#towerStackEndRestartButton').addEventListener('click', () => {
+        if (state.page === 'game' && state.activeGame === 'towerstack') window.SagsibilArcade?.restart();
+      });
+      $('#towerStackEndBackButton').addEventListener('click', () => {
+        if (state.page === 'game' && state.activeGame === 'towerstack') showPage('games');
+      });
       $('#arcadePauseButton').addEventListener('click', () => {
         if (state.page === 'game' && state.activeGame !== 'snake') window.SagsibilArcade?.togglePause();
       });
@@ -2531,7 +2717,7 @@
       $$('[data-game]').forEach(tile => tile.addEventListener('click', () => {
         window.SagsibilGameAudioUnlock?.();
         const gameId = tile.dataset.game;
-        if (!['snake','2048','breakout','pong','chess'].includes(gameId)) return;
+        if (!['snake','2048','breakout','pong','chess','towerstack'].includes(gameId)) return;
         state.activeGame = gameId;
         tile.classList.add('is-loading');
         setTimeout(() => tile.classList.remove('is-loading'), 380);
@@ -2885,7 +3071,9 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
       // Softer paddle impacts in Breakout and on both Pong paddles.
       bPaddle:[260,430,.075,'triangle',.055],bBrick:[490,310,.055,'sine',.065],
       bShield:[720,470,.12,'triangle',.095],bWall:[210,155,.04,'sine',.045],
-      pHit:[330,570,.08,'triangle',.05],pWall:[245,185,.04,'sine',.045],pPoint:[520,760,.15,'sine',.08]
+      pHit:[330,570,.08,'triangle',.05],pWall:[245,185,.04,'sine',.045],pPoint:[520,760,.15,'sine',.08],
+      stackDrop:[245,145,.085,'triangle',.037],stackPerfect:[460,760,.16,'sine',.045],
+      stackCombo:[640,980,.19,'triangle',.035],stackMiss:[185,72,.22,'sine',.042]
     };
     const spec=presets[kind];if(!spec||!gameAudioContext||gameAudioContext.state!=='running')return;
     try{
@@ -2935,26 +3123,31 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     button.title=musicEnabled?'موسیقی روشن':'موسیقی خاموش';
     button.innerHTML=musicEnabled?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';
   }
-  const TITLES = { '2048':'2048', breakout:'BREAKOUT', pong:'PONG' };
+  const TITLES = { '2048':'2048', breakout:'BREAKOUT', pong:'PONG', towerstack:'TOWER STACK' };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a,b) => a + Math.random() * (b-a);
   const bestKey = id => `sagsibil.arcade.best.${id}.v1`;
+  const volatileBests = Object.create(null);
   function loadBest(id) {
-    try { return Number(localStorage.getItem(bestKey(id)) || 0) || 0; } catch (_) { return 0; }
+    const memoryBest=Number(volatileBests[id]||0);
+    try { return Math.max(memoryBest,Number(localStorage.getItem(bestKey(id)) || 0) || 0); } catch (_) { return memoryBest; }
   }
   function saveBest(id, value) {
-    try { localStorage.setItem(bestKey(id), String(Math.max(loadBest(id), value))); } catch (_) {}
+    const best=Math.max(loadBest(id),Number(value)||0);
+    volatileBests[id]=best;
+    try { localStorage.setItem(bestKey(id), String(best)); } catch (_) {}
   }
   function updateScore(score, meta='') {
     model.score = Math.max(0, Math.floor(score || 0));
+    if (model.game) {
+      const best = loadBest(model.game);
+      if (model.score > best) saveBest(model.game, model.score);
+      if(model.game==='towerstack'&&/رکورد\s+\d+/.test(meta))meta=meta.replace(/رکورد\s+\d+/,`رکورد ${loadBest('towerstack')}`);
+    }
     $('arcadeScore').textContent = String(model.score);
     $('arcadeMeta').textContent = meta;
     const topScore=document.getElementById('gameTopScore'); if(topScore) topScore.textContent=String(model.score);
     const topMeta=document.getElementById('gameTopMeta'); if(topMeta) topMeta.textContent=meta;
-    if (model.game) {
-      const best = loadBest(model.game);
-      if (model.score > best) saveBest(model.game, model.score);
-    }
   }
   function pongPlayBottom(){return Math.max(260,model.h-126);}
   function resize() {
@@ -2976,6 +3169,17 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
       const d = model.data;
       d.playerY = clamp(d.playerY, d.paddleH/2+70, pongPlayBottom()-d.paddleH/2);
       d.aiY = clamp(d.aiY, d.paddleH/2+70, pongPlayBottom()-d.paddleH/2);
+    }
+    if (model.game === 'towerstack' && model.data) {
+      const d=model.data, sx=model.w/(d.lastW||model.w), dy=model.h-(d.lastH||model.h);
+      d.tower.forEach(block=>{block.x*=sx;block.w*=sx;});
+      if(d.moving){d.moving.x*=sx;d.moving.w*=sx;}
+      d.debris.forEach(piece=>{piece.x*=sx;piece.w*=sx;piece.vx*=sx;piece.y+=dy;});
+      d.baseY+=dy;d.lastW=model.w;d.lastH=model.h;
+      d.depthX=stackDepthX(d.tower[d.tower.length-1]?.w||d.tower[0].w);
+      d.depthY=stackDepthY(d.tower[d.tower.length-1]?.w||d.tower[0].w);
+      d.cameraTarget=Math.max(0,model.h*.47-(d.baseY-(d.tower.length-1)*d.blockH));
+      d.cameraY=d.cameraTarget;
     }
   }
   function drawBackground() {
@@ -3007,9 +3211,21 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     $('arcadePauseButton').textContent='توقف';
     $('arcadeHint').textContent='';
     const overlay=$('arcadeEndOverlay');
-    $('arcadeEndTitle').textContent=model.game==='pong'?'نتیجه‌ی بازی':'تموم شد';
-    $('arcadeEndMessage').textContent=message;
-    overlay.classList.add('visible');overlay.setAttribute('aria-hidden','false');
+    const towerOverlay=$('towerStackEndOverlay');
+    if(model.game==='towerstack'&&towerOverlay){
+      overlay.classList.remove('visible');overlay.setAttribute('aria-hidden','true');
+      const score=model.data?.score||model.score||0,best=loadBest('towerstack');
+      $('towerStackFinalScore').textContent=String(score);
+      $('towerStackBestScore').textContent=String(best);
+      $('towerStackEndMessage').textContent=score>0?`برجت ${score} طبقه بالا رفت؛ رکورد بعدی فقط چند حرکت فاصله دارد.`:'اولین طبقه سخت‌ترین قسمت است؛ دوباره امتحانش کن.';
+      towerOverlay.classList.add('visible');towerOverlay.setAttribute('aria-hidden','false');
+      $('towerStackEndRestartButton')?.focus({preventScroll:true});
+    }else{
+      towerOverlay?.classList.remove('visible');towerOverlay?.setAttribute('aria-hidden','true');
+      $('arcadeEndTitle').textContent=model.game==='pong'?'نتیجه‌ی بازی':'تموم شد';
+      $('arcadeEndMessage').textContent=message;
+      overlay.classList.add('visible');overlay.setAttribute('aria-hidden','false');
+    }
   }
   function togglePause() {
     if (!model.running || model.over) return false;
@@ -3027,21 +3243,25 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     if (model.game === 'pong' && model.data) model.data.aiReaction = 0;
   }
   function start(id) {
-    if (!['2048','breakout','pong'].includes(id)) return;
+    if (!['2048','breakout','pong','towerstack'].includes(id)) return;
     stop();
     model.game=id; model.paused=false; model.over=false; model.data=null; model.score=0; model.time=0;
     model.pointerX=null; model.pointerY=null; model.swipeStart=null;
-    page.classList.add('arcade-mode');page.classList.toggle('pong-mode',id==='pong');
+    page.classList.add('arcade-mode');page.classList.toggle('pong-mode',id==='pong');page.classList.toggle('towerstack-mode',id==='towerstack');
     $('arcadeDifficulty').classList.toggle('hidden',id!=='pong');
+    $('arcadeScoreLabel').textContent=id==='towerstack'?'طبقه':'امتیاز';
+    const topScoreLabel=document.querySelector('#gameTopInfo .game-top-score span');if(topScoreLabel)topScoreLabel.textContent=id==='towerstack'?'طبقه':'امتیاز';
     $('arcadeDifficulty').value=model.difficulty;
     document.querySelectorAll('[data-controls]').forEach(node=>node.classList.toggle('hidden',node.dataset.controls!==id));
     $('arcadePauseButton').textContent='توقف';
     $('arcadeHint').textContent='';
     const endOverlay=$('arcadeEndOverlay');if(endOverlay){endOverlay.classList.remove('visible');endOverlay.setAttribute('aria-hidden','true');}
+    const towerEndOverlay=$('towerStackEndOverlay');if(towerEndOverlay){towerEndOverlay.classList.remove('visible');towerEndOverlay.setAttribute('aria-hidden','true');}
     resize();
     if(id==='2048') init2048();
     if(id==='breakout') initBreakout();
     if(id==='pong') initPong();
+    if(id==='towerstack') initTowerStack();
     startGameMusic();
     model.abort=new AbortController();
     const signal=model.abort.signal;
@@ -3068,8 +3288,9 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     model.abort=null;
     keysDown.clear();
     clearTimeout(model.repeatTimer); model.repeatTimer=0; model.repeatAction=null;
-    page.classList.remove('arcade-mode','pong-mode');
+    page.classList.remove('arcade-mode','pong-mode','towerstack-mode');
     const endOverlay=$('arcadeEndOverlay');if(endOverlay){endOverlay.classList.remove('visible');endOverlay.setAttribute('aria-hidden','true');}
+    const towerEndOverlay=$('towerStackEndOverlay');if(towerEndOverlay){towerEndOverlay.classList.remove('visible');towerEndOverlay.setAttribute('aria-hidden','true');}
     ctx.clearRect(0,0,model.w,model.h);
   }
   function restart() { if(model.game) start(model.game); }
@@ -3085,12 +3306,14 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     if(model.game==='2048') { updateArcadeEffects(model.data,dt); }
     else if(model.game==='breakout') updateBreakout(dt,now);
     else if(model.game==='pong') updatePong(dt,now);
+    else if(model.game==='towerstack') updateTowerStack(dt);
   }
   function draw() {
     drawBackground();
     if(model.game==='2048') draw2048();
     else if(model.game==='breakout') drawBreakout();
     else if(model.game==='pong') drawPong();
+    else if(model.game==='towerstack') drawTowerStack();
     if(model.paused) overlayMessage('مکث','برای ادامه، دکمه «ادامه» را بزن');
     // Game-over UI is an HTML overlay with an in-place restart button.
   }
@@ -3101,7 +3324,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
       if(action==='left') model.data.paddleX-=34; if(action==='right') model.data.paddleX+=34;
     } else if(model.game==='pong') {
       if(action==='up') model.data.playerY-=42; if(action==='down') model.data.playerY+=42;
-    }
+    } else if(model.game==='towerstack' && action==='drop') dropTowerStack();
   }
   function onControlClick(e) {
     const b=e.target.closest('[data-arcade-action]'); if(!b)return;
@@ -3121,6 +3344,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     const key=e.key.toLowerCase();
     if(key==='escape'||key==='p') { if(!e.repeat)togglePause();e.preventDefault();return; }
     if(model.paused||model.over)return;
+    if(model.game==='towerstack' && (key===' '||key==='enter'||key==='arrowdown')) { e.preventDefault(); if(!e.repeat)dropTowerStack(); return; }
     if(model.game==='breakout' && ['ArrowLeft','ArrowRight','a','d'].includes(e.key)) {
       keysDown.add(key); e.preventDefault(); return;
     }
@@ -3149,6 +3373,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     model.swipeStart={x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()};
     if(model.game==='breakout'&&model.data)model.data.paddleX=clamp(model.swipeStart.x,model.data.paddleW/2+8,model.w-model.data.paddleW/2-8);
     if(model.game==='pong'&&model.data)model.data.playerY=clamp(model.swipeStart.y,model.data.paddleH/2+8,model.h-model.data.paddleH/2-8);
+    if(model.game==='towerstack'){e.preventDefault();e.stopPropagation();model.swipeStart=null;dropTowerStack();}
   }
   function onPointerUp(e) {
     if(model.paused||model.over||model.game!=='2048'||!model.swipeStart)return;
@@ -3156,6 +3381,157 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     model.swipeStart=null;
     if(Math.max(Math.abs(dx),Math.abs(dy))<22)return;
     move2048(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
+  }
+
+  // ---------------- TOWER STACK ----------------
+  const STACK_PALETTE = ['#7fa6b1','#8ba99b','#b49c71','#9486a8','#718b9b','#9caaa0'];
+  const STACK_LIGHT = ['#b2d5dc','#c0d8c8','#ddc99a','#c2b6d2','#a9c5d3','#d0d9ce'];
+  const STACK_DARK = ['#3e5c68','#496657','#6a563c','#5a4d6c','#405a6b','#52665d'];
+  function stackDepthX(width){return clamp(width*.18,4,46);}
+  function stackDepthY(width){return clamp(width*.38,8,104);}
+  function initTowerStack(){
+    const baseW=clamp(model.w*.56,Math.min(132,model.w*.72),270);
+    const blockH=clamp(model.h*.031,18,27),baseY=model.h*.69;
+    const depthX=stackDepthX(baseW),depthY=stackDepthY(baseW);
+    const base={x:(model.w-baseW-depthX)/2,y:baseY,w:baseW,h:blockH,color:0,landedAt:-1};
+    model.data={
+      tower:[base],blockH,baseY,depthX,depthY,lastW:model.w,lastH:model.h,cameraY:0,cameraTarget:0,
+      moving:{x:8,y:baseY-blockH,w:baseW,h:blockH,dir:1,speed:178,color:1},
+      debris:[],particles:[],rings:[],score:0,perfectStreak:0,combo:0,shake:0,flash:0,
+      startedAt:model.time,dropPulse:0
+    };
+    updateScore(0,'رکورد '+loadBest('towerstack'));
+    $('arcadeScoreLabel').textContent='طبقه';
+    $('arcadeHint').textContent='برای چیدن بلوک، لمس کن یا Space بزن';
+  }
+  function dropTowerStack(){
+    const d=model.data;
+    if(model.game!=='towerstack'||!d||!model.running||model.paused||model.over||d.locked)return;
+    const moving=d.moving,top=d.tower[d.tower.length-1];
+    if(!moving||!top)return;
+    d.locked=true;
+    const rawLeft=Math.max(moving.x,top.x),rawRight=Math.min(moving.x+moving.w,top.x+top.w);
+    const overlap=rawRight-rawLeft;
+    if(overlap<=Math.max(3,top.w*.025)){
+      playSfx('stackMiss');d.shake=1;d.flash=.26;
+      updateScore(d.score,'رکورد '+loadBest('towerstack'));
+      finishGame(`برجت به ${d.score} طبقه رسید · رکورد: ${loadBest('towerstack')}`);
+      return;
+    }
+    const centerDiff=Math.abs((moving.x+moving.w/2)-(top.x+top.w/2));
+    const perfect=centerDiff<=Math.max(3,Math.min(9,top.w*.035));
+    const left=perfect?top.x:rawLeft;
+    const width=perfect?top.w:overlap;
+    const newY=d.baseY-d.tower.length*d.blockH;
+    if(!perfect){
+      const leftCut=rawLeft-moving.x, rightCut=(moving.x+moving.w)-rawRight;
+      if(leftCut>1)d.debris.push({x:moving.x,y:moving.y,w:leftCut,h:moving.h,vx:-65-rand(0,55),vy:-20,rot:rand(-.15,.12),vr:-rand(.8,2.1),age:0,life:1.05,color:moving.color});
+      if(rightCut>1)d.debris.push({x:rawRight,y:moving.y,w:rightCut,h:moving.h,vx:65+rand(0,55),vy:-20,rot:rand(-.12,.15),vr:rand(.8,2.1),age:0,life:1.05,color:moving.color});
+      d.perfectStreak=0;d.combo=0;
+    }else{
+      d.perfectStreak++;d.combo++;
+    }
+    const placed={x:left,y:newY,w:width,h:d.blockH,color:moving.color,landedAt:model.time};
+    d.tower.push(placed);
+    const centerX=left+width/2;
+    spawnArcadeParticles(d,centerX,newY+d.blockH*.35,perfect?'#b9e1e8':'#91b9c4',perfect?28:13,perfect?235:145);
+    addArcadeRing(d,centerX,newY+d.blockH*.48,perfect?'#c5ecf1':'#9bc7d0',perfect?12:7);
+    d.dropPulse=1;d.shake=perfect?.05:.10;d.flash=perfect?.16:.07;
+    d.score+=1;
+    if(perfect){
+      playSfx(d.perfectStreak>=3?'stackCombo':'stackPerfect');
+    }else playSfx('stackDrop');
+    updateScore(d.score,(d.perfectStreak>=2?'Perfect ×'+d.perfectStreak+' · ':'')+'رکورد '+loadBest('towerstack'));
+    d.cameraTarget=Math.max(0,model.h*.47-(d.baseY-(d.tower.length-1)*d.blockH));
+    const nextDir=-moving.dir;
+    const nextW=width;
+    const nextDepthX=stackDepthX(nextW),nextMin=8,nextMax=Math.max(nextMin,model.w-nextW-nextDepthX-8);
+    d.moving={x:nextDir>0?nextMin:nextMax,y:newY-d.blockH,w:nextW,h:d.blockH,dir:nextDir,speed:Math.min(520,178+d.score*7.2),color:(moving.color+1)%STACK_PALETTE.length};
+    d.locked=false;
+  }
+  function updateTowerStack(dt){
+    const d=model.data;if(!d)return;
+    updateArcadeEffects(d,dt);
+    d.cameraY+=(d.cameraTarget-d.cameraY)*Math.min(1,dt*4.8);
+    d.dropPulse=Math.max(0,d.dropPulse-dt*3.4);d.flash=Math.max(0,d.flash-dt);d.shake=Math.max(0,d.shake-dt*2.7);
+    const m=d.moving;
+    if(m){
+      m.y=d.baseY-d.tower.length*d.blockH+d.cameraY;
+      m.x+=m.dir*m.speed*dt;
+      const min=8,max=Math.max(min,model.w-m.w-stackDepthX(m.w)-8);
+      if(m.x>=max){m.x=max;m.dir=-1;}
+      else if(m.x<=min){m.x=min;m.dir=1;}
+    }
+    for(let i=d.debris.length-1;i>=0;i--){
+      const p=d.debris[i];p.age+=dt;p.vy+=560*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      if(p.age>=p.life||p.y>model.h+80)d.debris.splice(i,1);
+    }
+  }
+  function stackBlockPath(x,y,w,h){
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-4);ctx.quadraticCurveTo(x+w,y+h,x+w-5,y+h);ctx.lineTo(x+4,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-4);ctx.closePath();
+  }
+  function drawStackBlock(x,y,w,h,color,opts={}){
+    const depthX=stackDepthX(w),depthY=stackDepthY(w),alpha=opts.alpha==null?1:opts.alpha;
+    const base=STACK_PALETTE[color%STACK_PALETTE.length],light=STACK_LIGHT[color%STACK_LIGHT.length],dark=STACK_DARK[color%STACK_DARK.length];
+    ctx.save();ctx.globalAlpha=alpha;
+    if(opts.glow){ctx.shadowColor=light;ctx.shadowBlur=opts.glow;}
+    // The top plane recedes upward and to the right, exposing much more of its surface.
+    ctx.beginPath();ctx.moveTo(x+w,y);ctx.lineTo(x+w+depthX,y-depthY);ctx.lineTo(x+w+depthX,y+h-depthY);ctx.lineTo(x+w,y+h);ctx.closePath();
+    const side=ctx.createLinearGradient(x+w,y,x+w+depthX,y-depthY);side.addColorStop(0,dark);side.addColorStop(1,'#20292b');ctx.fillStyle=side;ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+depthX,y-depthY);ctx.lineTo(x+w+depthX,y-depthY);ctx.lineTo(x+w,y);ctx.closePath();
+    const top=ctx.createLinearGradient(x+depthX*.5,y-depthY,x+w*.35,y+2);top.addColorStop(0,light);top.addColorStop(.52,base);top.addColorStop(1,STACK_LIGHT[color%STACK_LIGHT.length]);ctx.fillStyle=top;ctx.fill();
+    // A restrained rim keeps the upper face clearly separated from the front wall.
+    ctx.beginPath();ctx.moveTo(x+depthX*.1,y-depthY*.08);ctx.lineTo(x+depthX,y-depthY);ctx.lineTo(x+w+depthX,y-depthY);ctx.strokeStyle='rgba(245,252,253,.28)';ctx.lineWidth=1;ctx.stroke();
+    stackBlockPath(x,y,w,h);
+    const face=ctx.createLinearGradient(x,y,x,y+h);face.addColorStop(0,base);face.addColorStop(1,dark);ctx.fillStyle=face;ctx.fill();
+    ctx.strokeStyle='rgba(225,243,244,.25)';ctx.lineWidth=1;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x+7,y+3);ctx.lineTo(x+w-7,y+3);ctx.strokeStyle='rgba(255,255,255,.13)';ctx.lineWidth=.8;ctx.stroke();
+    ctx.restore();
+  }
+  function drawTowerStack(){
+    const d=model.data;if(!d)return;
+    const w=model.w,h=model.h,bh=d.blockH,cam=d.cameraY;
+    // A soft floor grid and pool of light echo the site's charcoal game world.
+    ctx.save();
+    const glow=ctx.createRadialGradient(w*.5,h*.45,12,w*.5,h*.48,Math.max(w,h)*.66);
+    glow.addColorStop(0,'rgba(112,164,176,.12)');glow.addColorStop(.58,'rgba(87,120,125,.045)');glow.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    const horizon=h*.72;ctx.strokeStyle='rgba(157,188,190,.045)';ctx.lineWidth=1;
+    for(let i=0;i<8;i++){const y=horizon+i*i*2.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+    for(let i=-5;i<=5;i++){ctx.beginPath();ctx.moveTo(w*.5+i*24,horizon);ctx.lineTo(w*.5+i*100,h);ctx.stroke();}
+    // Ground shadow and quiet platform.
+    const platformY=d.baseY+cam+bh+13;
+    ctx.save();ctx.globalAlpha=.48;const shadow=ctx.createRadialGradient(w*.5,platformY,3,w*.5,platformY,Math.min(w*.48,230));shadow.addColorStop(0,'rgba(0,0,0,.46)');shadow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=shadow;ctx.fillRect(0,platformY-24,w,55);ctx.restore();
+    const shake=d.shake?Math.sin(model.time*.075)*d.shake*3:0;
+    ctx.translate(shake,0);
+    const visibleTop=Math.max(0,d.tower.length-Math.ceil((h+90)/bh)-2);
+    for(let i=visibleTop;i<d.tower.length;i++){
+      const b=d.tower[i],progress=b.landedAt<0?1:clamp((model.time-b.landedAt)/190,0,1);
+      const bounce=b.landedAt<0?0:-Math.sin(progress*Math.PI)*4.5*(1-progress);
+      const y=d.baseY-i*bh+cam+bounce;
+      if(y<-bh-20||y>h+30)continue;
+      drawStackBlock(b.x,y,b.w,b.h,b.color,{glow:progress<1?8:0});
+    }
+    const m=d.moving;
+    if(m&&!model.over){
+      const target=d.tower[d.tower.length-1],targetY=d.baseY-(d.tower.length-1)*bh+cam-bh;
+      ctx.save();ctx.globalAlpha=.22;ctx.setLineDash([5,6]);ctx.strokeStyle='#c2e4e9';ctx.lineWidth=1.2;
+      stackBlockPath(target.x,targetY,target.w,bh);ctx.stroke();ctx.restore();
+      const bob=Math.sin(model.time*.006)*1.3;
+      drawStackBlock(m.x,m.y+bob,m.w,m.h,m.color,{glow:7});
+    }
+    // Trimmed ends tumble away with a short, light particle-like fall.
+    for(const p of d.debris){
+      const fade=1-p.age/p.life;ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.rot);drawStackBlock(-p.w/2,-p.h/2,Math.max(3,p.w),p.h,p.color,{alpha:fade*.9});ctx.restore();
+    }
+    drawArcadeEffects(d);
+    if(d.dropPulse>0){ctx.globalAlpha=d.dropPulse*.20;ctx.fillStyle='#b8e4ed';ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;}
+    if(d.flash>0){ctx.globalAlpha=d.flash*.24;ctx.fillStyle='#d5eff2';ctx.fillRect(0,0,w,h);ctx.globalAlpha=1;}
+    ctx.restore();
+    // Instruction is part of the playfield, not a blocking start menu.
+    ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+    ctx.fillStyle='rgba(218,231,233,.66)';ctx.font='700 11px Tahoma,Arial,sans-serif';ctx.fillText('لمس کن تا بلوک بچینی  ·  SPACE',w/2,h-48);
+    ctx.restore();
   }
 
   // ---------------- 2048 ----------------
@@ -3560,7 +3936,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   const squareName = i => FILES[i & 7] + (8 - (i >> 4));
   const squareIndex = name => (8 - Number(name[1])) * 16 + FILES.indexOf(name[0]);
   const moveKey = m => squareName(m[0]) + squareName(m[1]) + (m[2] || '');
-  let game = {history:[],moves:[],selected:-1,pendingPromotion:null,paused:false,running:false,thinking:false,botTimer:null,botPending:false,ended:false,claimed:'',whiteCaptured:[],blackCaptured:[],nodeCount:0,soundEnabled:true,lastAnimation:null};
+  let game = {history:[],moves:[],selected:-1,pendingPromotion:null,paused:false,running:false,thinking:false,botTimer:null,botPending:false,ended:false,claimed:'',whiteCaptured:[],blackCaptured:[],nodeCount:0,nodeLimit:18500,difficulty:'normal',difficultyChosen:false,soundEnabled:true,lastAnimation:null};
 
   function parseFen(fen) {
     const fields = fen.trim().split(/\s+/), rows = fields[0].split('/'), b = Array(128).fill('.');
@@ -3759,7 +4135,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
       if (stand >= beta) return stand;
       if (stand > alpha) alpha = stand;
     }
-    if (remaining <= 0 || game.nodeCount > 18500) return stand;
+    if (remaining <= 0 || game.nodeCount > (game.nodeLimit || 18500)) return stand;
     const candidates = checked ? moves : moves.filter(m => s.b[m[1]] !== '.' || m[3] === 'ep' || !!m[2]);
     candidates.sort((a,b) => moveOrderScore(s,b)-moveOrderScore(s,a));
     let best = checked ? -INF : stand;
@@ -3767,7 +4143,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
       const score = -qSearch(applyMove(s,move),-beta,-alpha,ply+1,remaining-1);
       if (score > best) best = score;
       if (score > alpha) alpha = score;
-      if (alpha >= beta || game.nodeCount > 18500) break;
+      if (alpha >= beta || game.nodeCount > (game.nodeLimit || 18500)) break;
     }
     return best;
   }
@@ -3783,21 +4159,45 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
       const score = -negamax(applyMove(s,move),depth-1,-beta,-alpha,ply+1);
       if (score > best) best = score;
       if (score > alpha) alpha = score;
-      if (alpha >= beta || game.nodeCount > 18500) break;
+      if (alpha >= beta || game.nodeCount > (game.nodeLimit || 18500)) break;
     }
     return best;
   }
   function chooseBotMove(s) {
     const moves = legalMoves(s);
     if (!moves.length) return null;
+    const level = game.difficulty || 'normal';
     game.nodeCount = 0;
+    game.nodeLimit = level === 'easy' ? 5200 : level === 'hard' ? 30000 : 18500;
     moves.sort((a,b) => moveOrderScore(s,b)-moveOrderScore(s,a));
+
+    // Beginner: still understands checks and captures, but deliberately varies among
+    // near-equal moves and occasionally overlooks a tactic to feel more forgiving.
+    if (level === 'easy') {
+      const scored = [];
+      for (const move of moves) {
+        const score = -negamax(applyMove(s,move),0,-INF,INF,1);
+        scored.push({move,score});
+        if (game.nodeCount > game.nodeLimit) break;
+      }
+      if (!scored.length) return moves[Math.floor(Math.random()*moves.length)];
+      scored.sort((a,b) => b.score-a.score);
+      const bestScore = scored[0].score;
+      const forgivingPool = scored.filter(item => item.score >= bestScore-280).slice(0,6);
+      const occasionalMistakePool = scored.slice(0,Math.min(9,scored.length));
+      const pool = Math.random() < .16 ? occasionalMistakePool : forgivingPool;
+      return (pool[Math.floor(Math.random()*pool.length)] || scored[0]).move;
+    }
+
+    // Regular: the existing balanced search depth.
+    // Expert: one extra ply and a larger node budget for stronger tactical replies.
+    const depth = level === 'hard' ? 3 : 2;
     let best = moves[0], bestScore = -INF, alpha = -INF;
     for (const move of moves) {
-      const score = -negamax(applyMove(s,move),2,-INF,-alpha,1);
+      const score = -negamax(applyMove(s,move),depth,-INF,-alpha,1);
       if (score > bestScore) { bestScore = score; best = move; }
       if (score > alpha) alpha = score;
-      if (game.nodeCount > 18500) break;
+      if (game.nodeCount > game.nodeLimit) break;
     }
     return best;
   }
@@ -3805,6 +4205,18 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   function clearBotTimer() {
     if (game.botTimer) clearTimeout(game.botTimer);
     game.botTimer = null;
+  }
+  function selectDifficulty(level) {
+    if (!['easy','normal','hard'].includes(level) || !game.running) return;
+    clearBotTimer();
+    game.difficulty = level;
+    game.difficultyChosen = true;
+    const labels = {easy:'مبتدی',normal:'متوسط',hard:'حرفه‌ای'};
+    $('chessBotLevel').textContent = `مهره‌های سیاه · ${labels[level]}`;
+    $('chessBotState').textContent = labels[level];
+    $('chessDifficultyScreen').hidden = true;
+    page.classList.remove('chess-selecting');
+    resetGame();
   }
   function setPauseOverlay() { $('chessPauseOverlay').hidden = !game.paused; }
   function setResultOverlay(status) {
@@ -4014,7 +4426,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
       game.botPending = false;
       if (move) makeMove(move,-1);
       else { game.thinking = false; render(); }
-    },560);
+    },game.difficulty === 'hard' ? 820 : game.difficulty === 'easy' ? 360 : 560);
   }
   function syncChessSoundButton() {
     const button=$('gameMusicButton');if(!button)return;
@@ -4050,9 +4462,15 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   }
   function start() {
     game.running = true;
-    page.classList.add('chess-mode');
+    game.difficultyChosen = false;
+    page.classList.add('chess-mode','chess-selecting');
+    $('chessDifficultyScreen').hidden = false;
+    $('chessBotLevel').textContent = 'مهره‌های سیاه';
+    $('chessBotState').textContent = 'حریف';
+    bindPieceImageFallbacks($('chessDifficultyScreen'));
     syncChessSoundButton();
     resetGame();
+    $('chessDifficultyScreen').hidden = false;
   }
   function stop() {
     clearBotTimer();
@@ -4062,15 +4480,21 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     game.botPending = false;
     $('chessPromotionModal').hidden = true;
     $('chessPauseOverlay').hidden = true;
-    page.classList.remove('chess-mode');
+    $('chessDifficultyScreen').hidden = true;
+    page.classList.remove('chess-mode','chess-selecting');
     window.SagsibilGameMusicButtonSync?.();
   }
   function restart() {
     if (!game.running) game.running = true;
+    if (!game.difficultyChosen) {
+      $('chessDifficultyScreen').hidden = false;
+      page.classList.add('chess-selecting');
+      return;
+    }
     resetGame();
   }
   function togglePause() {
-    if (!game.running || game.ended) return false;
+    if (!game.running || !game.difficultyChosen || game.ended) return false;
     game.paused = !game.paused;
     if (game.paused) {
       clearBotTimer();
@@ -4090,6 +4514,11 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     render();
   }
 
+  $('chessDifficultyScreen').addEventListener('click',event => {
+    const option = event.target.closest('[data-chess-difficulty]');
+    if (!option) return;
+    selectDifficulty(option.dataset.chessDifficulty);
+  });
   boardEl.addEventListener('click',event => {
     const cell = event.target.closest('[data-square]');
     if (!cell || !boardEl.contains(cell)) return;
