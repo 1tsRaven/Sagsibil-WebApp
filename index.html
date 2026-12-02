@@ -845,6 +845,16 @@
       #gamesPage { padding-top: 16px; }
       #gamesPage .game-hero { min-height: 72px; padding: 15px; }
     }
+
+    /* Offline Snake effects */
+    .kill-banner { position:absolute; z-index:8; top:calc(88px + var(--safe-top)); left:50%; transform:translate(-50%,-8px); opacity:0; pointer-events:none; padding:10px 16px; min-width:190px; max-width:calc(100vw - 34px); text-align:center; border:1px solid rgba(190,245,205,.55); border-radius:13px; background:rgba(36,56,43,.94); color:#f6fff8; font-size:11px; font-weight:900; box-shadow:0 10px 30px rgba(0,0,0,.28); transition:opacity .18s ease, transform .18s ease; }
+    .kill-banner.show { opacity:1; transform:translate(-50%,0); }
+    .game-toast { position:absolute; z-index:7; left:50%; bottom:calc(88px + var(--safe-bottom)); transform:translate(-50%,8px); opacity:0; pointer-events:none; padding:9px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.22); background:rgba(35,42,38,.93); color:#f5fff8; font-size:10px; text-align:center; max-width:calc(100vw - 28px); box-shadow:0 8px 24px rgba(0,0,0,.25); transition:opacity .18s ease,transform .18s ease; }
+    .game-toast.show { opacity:1; transform:translate(-50%,0); }
+    .game-overlay[data-mode="death"] { background:rgba(35,9,12,.48); }
+    .game-overlay[data-mode="death"] .overlay-card { border-color:rgba(255,160,160,.35); }
+    @media(max-width:720px) { .kill-banner { top:calc(108px + var(--safe-top)); font-size:10px; } .game-toast { bottom:calc(112px + var(--safe-bottom)); } }
+
   </style>
 </head>
 <body>
@@ -881,24 +891,24 @@
 
       <section class="page" id="gamesPage">
         <div class="game-menu">
-          <div class="game-hero">
-            <h1>SNAKE ARENA</h1>
-          </div>
+          <div class="game-hero"><h1>SNAKE ARENA</h1></div>
           <div class="lobby-panel">
-            <div class="lobby-top"><div><div class="lobby-title">وضعیت لابی</div><div class="lobby-description" id="lobbyDescription">در حال دریافت وضعیت از سرور...</div></div><div class="lobby-status" id="lobbyStatus"><span class="state-dot"></span><span id="lobbyStatusText">در حال بررسی</span></div></div>
+            <div class="lobby-top">
+              <div><div class="lobby-title">بازی آفلاین</div><div class="lobby-description" id="lobbyDescription">پنج رقیب هوشمند در همین مرورگر با تو بازی می‌کنند.</div></div>
+              <div class="lobby-status active" id="lobbyStatus"><span class="state-dot"></span><span id="lobbyStatusText">آفلاین آماده</span></div>
+            </div>
             <div class="player-name-panel" id="playerNamePanel">
               <label for="playerNameInput">نام نمایشی شما در بازی</label>
               <div class="player-name-row">
                 <input id="playerNameInput" type="text" maxlength="20" autocomplete="nickname" placeholder="یک اسم برای خودت بنویس..." aria-label="نام نمایشی بازی">
                 <button id="savePlayerNameButton" type="button">ثبت</button>
               </div>
-              <div class="player-name-help" id="playerNameHelp">این نام روی مار شما نمایش داده می‌شود و روی همین دستگاه باقی می‌ماند.</div>
+              <div class="player-name-help" id="playerNameHelp">یک نام انتخاب کن؛ فقط روی همین دستگاه ذخیره می‌شود.</div>
               <div class="saved-player-name hidden" id="savedPlayerNameLine">نام ذخیره‌شده: <strong id="savedPlayerNameLabel"></strong></div>
             </div>
-            <div class="lobby-count"><span>کاربران واقعی + بات‌ها</span><strong id="lobbyPlayerCount">—</strong></div>
-            <button class="primary-button" id="lobbyActionButton" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>در حال بررسی سرور...</span></button>
-            <div class="server-error hidden" id="gameServerError">اتصال به سرور بازی برقرار نیست. آدرس سرور را در بخش CONFIG فایل index.html تنظیم کن و دوباره تلاش کن.</div>
-            <p class="lobby-footnote">ورود آزاد است؛ خروج آخرین بازیکن باعث بسته‌شدن خودکار لابی می‌شود.</p>
+            <div class="lobby-count"><span>بازیکنان داخل نقشه</span><strong id="lobbyPlayerCount">۶</strong></div>
+            <button class="primary-button" id="lobbyActionButton" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>ابتدا نام بازیکن را ثبت کن</span></button>
+            <p class="lobby-footnote">بازی بدون اینترنت اجرا می‌شود؛ پنج بات هوشمند همراهت هستند.</p>
           </div>
         </div>
       </section>
@@ -909,15 +919,17 @@
           <div class="hud-panel">
             <div class="hud-item"><span class="hud-label">امتیاز</span><strong class="hud-value" id="scoreValue">0</strong></div>
             <div class="hud-separator"></div>
-            <div class="hud-item"><span class="hud-label">بازیکنان</span><strong class="hud-value" id="onlineValue">1</strong></div>
+            <div class="hud-item"><span class="hud-label">بازیکنان</span><strong class="hud-value" id="onlineValue">6</strong></div>
           </div>
           <button class="exit-game" id="exitGameButton" type="button">خروج از بازی</button>
         </div>
         <div class="game-minimap" aria-label="مینی‌مپ"><canvas id="gameMiniMap" width="180" height="136" aria-label="موقعیت بازیکنان"></canvas></div>
         <div class="game-hint" id="gameHint">برای تغییر مسیر، موس را حرکت بده</div>
         <div class="joystick" id="joystick" aria-label="کنترل لمسی"><div class="joystick-knob" id="joystickKnob"></div></div>
+        <div class="kill-banner" id="killBanner" aria-live="polite"></div>
+        <div class="game-toast" id="gameToast" aria-live="polite"></div>
         <div class="game-overlay hidden" id="gameOverlay">
-          <div class="overlay-card" id="overlayCard"><h3 id="overlayTitle">ارتباط بازی قطع شد</h3><p id="overlayMessage">در حال تلاش برای اتصال مجدد...</p><button class="primary-button hidden" id="respawnButton" type="button">شروع دوباره</button><button class="primary-button hidden" id="reconnectButton" type="button">اتصال مجدد</button><button class="ghost-button hidden" id="returnGamesButton" type="button">بازگشت به منوی بازی</button></div>
+          <div class="overlay-card" id="overlayCard"><h3 id="overlayTitle">مار تو حذف شد</h3><p id="overlayMessage">چند لحظه دیگر برمی‌گردی یا می‌توانی همین حالا شروع کنی.</p><button class="primary-button" id="respawnButton" type="button">شروع دوباره</button></div>
         </div>
       </section>
     </main>
@@ -938,10 +950,7 @@
       const CONFIG = Object.freeze({
         // PythonAnywhere backend domain configured for the supplied account.
         AI_API_BASE_URL: 'https://itsravensti.pythonanywhere.com',
-        GAME_API_BASE_URL: 'https://itsravensti.pythonanywhere.com/game',
-        GAME_WS_BASE_URL: 'https://itsravensti.pythonanywhere.com/game',
-        CHAT_MAX_CHARS: 4000,
-        STATUS_RETRY_MS: 5000
+        CHAT_MAX_CHARS: 4000
       });
 
       const $ = (selector, root = document) => root.querySelector(selector);
@@ -957,27 +966,13 @@
         webSessionId: createEphemeralWebSessionId(),
         page: 'chat', pageTransitionTimer: null, aiReady: false, aiBusy: false, chatMessages: [],
         chatRequestVersion: 0, aiAbortController: null,
-        gameReady: false, playerName: '', lobby: { active: false, players: 0, max_players: 40 },
-        statusSocket: null, statusRetry: null, gameSocket: null, gameIntentionalClose: false,
-        gamePlayerId: null, gameResumeToken: null, gameState: null, gameWorld: 7200,
-        camera: { x: 3600, y: 3600, zoom: 1 }, lastInputAngle: null,
-        pointerAngle: null, joystickActive: false, joystickPointer: null,
-        animationFrame: 0, heartbeatTimer: null, reconnectTimer: null, reconnectAttempts: 0,
-        lastSnapshotAt: 0, previousSnapshotAt: 0, previousSnapshot: null, lastToastTimer: null,
-        lastGameEventId: 0, gameEffects: []
+        playerName: '', gameReady: true, lastToastTimer: null
       };
 
-      function apiBase(kind) {
-        const value = kind === 'ai' ? CONFIG.AI_API_BASE_URL : CONFIG.GAME_API_BASE_URL;
-        return (value || window.location.origin).replace(/\/$/, '');
+      function apiBase() {
+        return (CONFIG.AI_API_BASE_URL || window.location.origin).replace(/\/$/, '');
       }
-      function apiUrl(kind, path) { return `${apiBase(kind)}${path}`; }
-      function gameWsBase() {
-        const base = (CONFIG.GAME_WS_BASE_URL || CONFIG.GAME_API_BASE_URL || window.location.origin).replace(/\/$/, '');
-        const url = new URL(base, window.location.href);
-        url.protocol = (url.protocol === 'https:' || url.protocol === 'wss:') ? 'wss:' : 'ws:';
-        return url.href.replace(/\/$/, '');
-      }
+      function apiUrl(_kind, path) { return `${apiBase()}${path}`; }
       async function apiRequest(kind, path, options = {}) {
         const headers = {};
         if (options.body) headers['Content-Type'] = 'application/json';
@@ -1031,7 +1026,7 @@
           $$('.nav-button').forEach(button => button.classList.toggle('active', button.dataset.nav === (name === 'games' || name === 'game' ? 'games' : 'chat')));
           if (name === 'game') startGameRendering(); else stopGameRendering();
           if (name === 'chat') connectAI();
-          if (name === 'games') { refreshLobby(); connectStatusWatcher(); }
+          if (name === 'games') refreshOfflineGameMenu();
         };
 
         clearTimeout(state.pageTransitionTimer);
@@ -1209,453 +1204,49 @@
         $('#savedPlayerNameLabel').textContent = state.playerName;
         $('#playerNameHelp').textContent = state.playerName
           ? 'نامت روی همین دستگاه ذخیره شده و با بستن و بازکردن وب‌اپ باقی می‌ماند.'
-          : 'یک نام انتخاب کن؛ فقط روی همین دستگاه ذخیره می‌شود و به تلگرام نیازی نیست.';
+          : 'یک نام انتخاب کن؛ فقط روی همین دستگاه ذخیره می‌شود.';
         const button = $('#lobbyActionButton');
-        if (!state.gameReady) return;
-        if (!state.playerName) {
-          button.disabled = true;
-          button.innerHTML = '<span>ابتدا نام بازیکن را ذخیره کن</span>';
-          return;
-        }
-        button.disabled = false;
-        button.innerHTML = state.lobby.active
-          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5M4 12h11M16 5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-3"/></svg><span>ورود به لابی</span>'
-          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>ساخت لابی</span>';
+        button.disabled = !state.playerName;
+        button.innerHTML = state.playerName
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>شروع بازی</span>'
+          : '<span>ابتدا نام بازیکن را ثبت کن</span>';
       }
       $('#savePlayerNameButton').addEventListener('click', savePlayerName);
       $('#playerNameInput').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); savePlayerName(); } });
-      function applyLobbyStatus(data) {
-        const humans = Number(data.human_players ?? data.players ?? 0);
-        const bots = Number(data.bot_players || 0);
-        state.lobby = { active: !!data.active, players: Number(data.players || (humans + bots)), humans, bots, max_players: Number(data.max_players || 40), world_size: Number(data.world_size || 6200) };
-        state.gameReady = true;
-        $('#lobbyPlayerCount').textContent = `${humans} + ${bots}`;
-        $('#lobbyStatus').classList.toggle('active', state.lobby.active);
-        $('#lobbyStatusText').textContent = state.lobby.active ? 'لابی فعال' : 'بدون لابی';
-        $('#lobbyDescription').textContent = state.lobby.active
-          ? `${humans} کاربر واقعی و ${bots} بات هوشمند در جهان مشترک حضور دارند.`
-          : 'هنوز لابی فعالی وجود ندارد؛ با ساخت لابی وارد جهان مشترک شو.';
-        $('#gameServerError').classList.add('hidden');
-        setServiceState('online', 'سرور بازی متصل');
+
+      function refreshOfflineGameMenu() {
+        $('#lobbyStatus').classList.add('active');
+        $('#lobbyStatusText').textContent = 'آفلاین آماده';
+        $('#lobbyDescription').textContent = 'پنج رقیب هوشمند در همین مرورگر با تو بازی می‌کنند.';
+        $('#lobbyPlayerCount').textContent = '۶';
         updatePlayerNameUI();
       }
-      function gameUnavailable(message) {
-        state.gameReady = false;
-        $('#lobbyActionButton').disabled = true;
-        $('#lobbyActionButton').innerHTML = '<span>سرور بازی در دسترس نیست</span>';
-        $('#lobbyDescription').textContent = 'وضعیت لابی از سرور دریافت نشد.';
-        $('#lobbyStatus').classList.remove('active'); $('#lobbyStatusText').textContent = 'قطع اتصال';
-        $('#lobbyPlayerCount').textContent = '—';
-        $('#gameServerError').textContent = message || 'اتصال به سرور بازی برقرار نیست. آدرس سرور را در بخش CONFIG فایل index.html تنظیم کن.';
-        $('#gameServerError').classList.remove('hidden');
-        setServiceState('offline', 'سرور بازی متصل نیست');
-      }
-      async function refreshLobby() {
-        try {
-          const lobby = await apiRequest('game', '/api/lobby/status');
-          applyLobbyStatus(lobby);
-        } catch (error) { gameUnavailable('سرور بازی پاسخ نداد. آدرس GAME_API_BASE_URL و CORS سرور را بررسی کن.'); }
-      }
-      function connectStatusWatcher() {
-        if (state.statusSocket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(state.statusSocket.readyState)) return;
-        try {
-          const socket = new WebSocket(`${gameWsBase()}/ws/status`); state.statusSocket = socket;
-          socket.onmessage = event => { try { const message = JSON.parse(event.data); if (message.type === 'lobby_status') applyLobbyStatus(message); } catch (_) {} };
-          socket.onopen = () => { clearInterval(state.statusRetry); state.statusRetry = setInterval(() => { if (socket.readyState === WebSocket.OPEN) socket.send('ping'); }, 10000); };
-          socket.onclose = () => { clearInterval(state.statusRetry); state.statusRetry = null; if (state.page === 'games') { setTimeout(() => { refreshLobby(); connectStatusWatcher(); }, CONFIG.STATUS_RETRY_MS); } };
-          socket.onerror = () => { try { socket.close(); } catch (_) {} };
-        } catch (_) { /* API polling remains available */ }
-      }
-
-      // -------------------------- Snake client -------------------------
-      const canvas = $('#gameCanvas');
-      const ctx = canvas.getContext('2d', { alpha: false });
-      function resizeCanvas() {
-        const rect = canvas.getBoundingClientRect();
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.floor(rect.width * ratio));
-        canvas.height = Math.max(1, Math.floor(rect.height * ratio));
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      }
-      function torusDelta(value, center, world) {
-        let delta = (value - center + world / 2) % world;
-        if (delta < 0) delta += world;
-        return delta - world / 2;
-      }
-      function screenPoint(point, camera, scale, width, height, world) {
-        return { x: width / 2 + torusDelta(point[0], camera.x, world) * scale, y: height / 2 + torusDelta(point[1], camera.y, world) * scale };
-      }
-      function interpolatedSnapshot() {
-        const current = state.gameState;
-        const previous = state.previousSnapshot;
-        if (!current || !previous || current.lobby_id !== previous.lobby_id) return current;
-        const world = Number(current.world_size || state.gameWorld);
-        const span = Math.max(40, state.lastSnapshotAt - state.previousSnapshotAt);
-        const alpha = Math.min(1, Math.max(0, (performance.now() - state.lastSnapshotAt) / span));
-        const oldPlayers = new Map((previous.players || []).map(player => [player.id, player]));
-        const interpolatePoint = (prior, point) => {
-          if (!prior || !point) return point;
-          const x = ((prior[0] + torusDelta(point[0], prior[0], world) * alpha) % world + world) % world;
-          const y = ((prior[1] + torusDelta(point[1], prior[1], world) * alpha) % world + world) % world;
-          return [x, y];
-        };
-        const players = (current.players || []).map(player => {
-          const old = oldPlayers.get(player.id);
-          if (!old) return player;
-          const head = interpolatePoint(old.head || old.body?.[0], player.head || player.body?.[0]);
-          if (!Array.isArray(old.body) || !Array.isArray(player.body) || old.body.length !== player.body.length) return { ...player, head };
-          const body = player.body.map((point, index) => interpolatePoint(old.body[index], point));
-          return { ...player, head, body };
-        });
-        return { ...current, players };
-      }
       function startGameRendering() {
-        if (!state.animationFrame) state.animationFrame = requestAnimationFrame(drawGame);
+        if (window.SagsibilSnake) window.SagsibilSnake.start(state.playerName);
       }
       function stopGameRendering() {
-        if (state.animationFrame) cancelAnimationFrame(state.animationFrame);
-        state.animationFrame = 0;
+        if (window.SagsibilSnake) window.SagsibilSnake.stop();
       }
-      function processGameEvents(snapshot) {
-        const events = Array.isArray(snapshot.events) ? snapshot.events : [];
-        for (const event of events) {
-          const id = Number(event.id || 0);
-          if (id <= state.lastGameEventId) continue;
-          state.lastGameEventId = Math.max(state.lastGameEventId, id);
-          if (event.type !== 'snake_killed') continue;
-          const color = event.victim_color || '#d8e6dc';
-          state.gameEffects.push({ kind: 'ring', x: Number(event.x || 0), y: Number(event.y || 0), age: 0, life: .72, color });
-          const particleCount = Math.min(42, Math.max(18, Number(event.food_drops || 18) * 1.4));
-          for (let index = 0; index < particleCount; index++) {
-            const angle = Math.random() * Math.PI * 2;
-            const speed = 42 + Math.random() * 155;
-            state.gameEffects.push({ kind: 'particle', x: Number(event.x || 0), y: Number(event.y || 0), vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, age: 0, life: .55 + Math.random() * .7, size: 2 + Math.random() * 3, color: index % 4 === 0 ? '#f6e5ad' : color });
-          }
-          if (event.victim_id === state.gamePlayerId) {
-            showToast(event.killer_name ? `مار تو توسط ${event.killer_name} حذف شد.` : 'مار تو حذف شد؛ غذاها روی مسیر بدن باقی ماندند.');
-          } else if (event.killer_id === state.gamePlayerId) {
-            showToast(`مار ${event.victim_name || 'حریف'} را حذف کردی!`);
-          }
+      $('#lobbyActionButton').addEventListener('click', () => {
+        if (!state.playerName) {
+          showToast('ابتدا نام بازیکن را ذخیره کن.');
+          $('#playerNameInput').focus();
+          return;
         }
-        if (events.length) state.lastGameEventId = Math.max(state.lastGameEventId, Number(snapshot.event_seq || 0));
-      }
-      function drawGameEffects(snapshot, dt, width, height, world, scale) {
-        for (let index = state.gameEffects.length - 1; index >= 0; index--) {
-          const effect = state.gameEffects[index];
-          effect.age += dt;
-          const progress = effect.age / effect.life;
-          if (progress >= 1) { state.gameEffects.splice(index, 1); continue; }
-          if (effect.kind === 'particle') {
-            effect.x = (effect.x + effect.vx * dt + world) % world;
-            effect.y = (effect.y + effect.vy * dt + world) % world;
-            effect.vx *= Math.pow(.09, dt); effect.vy *= Math.pow(.09, dt);
-          }
-          const point = screenPoint([effect.x, effect.y], state.camera, scale, width, height, world);
-          ctx.save(); ctx.globalAlpha = 1 - progress;
-          if (effect.kind === 'ring') {
-            ctx.beginPath(); ctx.arc(point.x, point.y, (10 + progress * 62) * scale, 0, Math.PI * 2);
-            ctx.strokeStyle = effect.color; ctx.lineWidth = Math.max(1, 3 * (1 - progress)); ctx.shadowColor = effect.color; ctx.shadowBlur = 16; ctx.stroke();
-          } else {
-            ctx.beginPath(); ctx.arc(point.x, point.y, Math.max(.7, effect.size * (1 - progress) * scale), 0, Math.PI * 2);
-            ctx.fillStyle = effect.color; ctx.shadowColor = effect.color; ctx.shadowBlur = 9; ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-      function drawGameMinimap(snapshot) {
-        const map = $('#gameMiniMap'); if (!map) return;
-        const mapCtx = map.getContext('2d');
-        const width = map.width, height = map.height, world = Number(snapshot.world_size || state.gameWorld);
-        mapCtx.clearRect(0, 0, width, height);
-        mapCtx.fillStyle = 'rgba(28,39,34,.97)'; mapCtx.fillRect(0, 0, width, height);
-        mapCtx.strokeStyle = 'rgba(219,239,225,.09)'; mapCtx.lineWidth = 1;
-        for (let index = 1; index < 4; index++) {
-          const x = width * index / 4, y = height * index / 4;
-          mapCtx.beginPath(); mapCtx.moveTo(x, 0); mapCtx.lineTo(x, height); mapCtx.stroke();
-          mapCtx.beginPath(); mapCtx.moveTo(0, y); mapCtx.lineTo(width, y); mapCtx.stroke();
-        }
-        for (const player of (snapshot.players || [])) {
-          const head = player.head || player.body?.[0];
-          if (!player.alive || !head) continue;
-          const x = head[0] / world * width, y = head[1] / world * height;
-          if (player.id === state.gamePlayerId) {
-            mapCtx.beginPath(); mapCtx.arc(x, y, 5.2, 0, Math.PI * 2); mapCtx.fillStyle = '#f5fff7'; mapCtx.shadowColor = '#a8efbd'; mapCtx.shadowBlur = 9; mapCtx.fill(); mapCtx.shadowBlur = 0;
-            mapCtx.beginPath(); mapCtx.arc(x, y, 8, 0, Math.PI * 2); mapCtx.strokeStyle = '#a8efbd'; mapCtx.lineWidth = 1.4; mapCtx.stroke();
-          } else {
-            mapCtx.beginPath(); mapCtx.arc(x, y, player.is_bot ? 3.2 : 4.0, 0, Math.PI * 2);
-            mapCtx.fillStyle = player.color || '#c6d8cc'; mapCtx.fill();
-          }
-        }
-        mapCtx.strokeStyle = 'rgba(225,243,231,.27)'; mapCtx.lineWidth = 1; mapCtx.strokeRect(.5, .5, width - 1, height - 1);
-      }
-
-      function drawGame() {
-        state.animationFrame = 0;
-        if (state.page !== 'game') return;
-        const rect = canvas.getBoundingClientRect();
-        const width = rect.width, height = rect.height;
-        const snap = interpolatedSnapshot();
-        ctx.fillStyle = '#07100f'; ctx.fillRect(0, 0, width, height);
-        if (!snap) { startGameRendering(); return; }
-        const world = Number(snap.world_size || state.gameWorld);
-        const me = (snap.players || []).find(player => player.id === state.gamePlayerId);
-        const localHead = me?.body?.[0];
-        if (localHead) {
-          const dx = torusDelta(localHead[0], state.camera.x, world);
-          const dy = torusDelta(localHead[1], state.camera.y, world);
-          state.camera.x = (state.camera.x + dx * .14 + world) % world;
-          state.camera.y = (state.camera.y + dy * .14 + world) % world;
-          const targetZoom = Math.max(.68, 1 - (Number(me.food_eaten || 0) * .004));
-          state.camera.zoom += (targetZoom - state.camera.zoom) * .035;
-        }
-        const scale = state.camera.zoom;
-        // Fine, low-contrast grid; the world wraps, so no artificial border is shown.
-        const gridStep = 100 * scale;
-        const offsetX = ((width / 2 - state.camera.x * scale) % gridStep + gridStep) % gridStep;
-        const offsetY = ((height / 2 - state.camera.y * scale) % gridStep + gridStep) % gridStep;
-        ctx.strokeStyle = 'rgba(125, 172, 148, .085)'; ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let x = offsetX; x < width; x += gridStep) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }
-        for (let y = offsetY; y < height; y += gridStep) { ctx.moveTo(0, y); ctx.lineTo(width, y); }
-        ctx.stroke();
-        // Food is supplied by the authoritative server snapshot.
-        for (const food of (snap.foods || [])) {
-          const point = screenPoint([food.x, food.y], state.camera, scale, width, height, world);
-          if (point.x < -30 || point.x > width + 30 || point.y < -30 || point.y > height + 30) continue;
-          const r = Math.max(2.4, Number(food.r || 8) * scale);
-          ctx.beginPath(); ctx.arc(point.x, point.y, r * 2.3, 0, Math.PI * 2); ctx.fillStyle = `${food.color}18`; ctx.fill();
-          ctx.beginPath(); ctx.arc(point.x, point.y, r, 0, Math.PI * 2); ctx.fillStyle = food.color; ctx.fill();
-          ctx.beginPath(); ctx.arc(point.x - r * .25, point.y - r * .25, Math.max(1, r * .25), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.fill();
-        }
-        const visiblePlayers = snap.players || [];
-        for (const player of visiblePlayers) {
-          if (!player.alive || !Array.isArray(player.body) || player.body.length < 2) continue;
-          const body = player.body;
-          const reach = Math.min(1320, body.length * 7);
-          const headDx = Math.abs(torusDelta(body[0][0], state.camera.x, world));
-          const headDy = Math.abs(torusDelta(body[0][1], state.camera.y, world));
-          // Long snakes may extend into view even when their heads are outside it.
-          if (headDx > width / (2 * scale) + reach + 100 || headDy > height / (2 * scale) + reach + 100) continue;
-          const points = body.map(point => screenPoint(point, state.camera, scale, width, height, world));
-          // Individual oval body segments create articulated joints and a tapered tail.
-          const segmentStride = visiblePlayers.length > 34 ? 3 : 2;
-          for (let index = body.length - 2; index >= 2; index -= segmentStride) {
-            const point = points[index];
-            const before = body[Math.max(0, index - 1)];
-            const after = body[Math.min(body.length - 1, index + 1)];
-            const tangent = Math.atan2(torusDelta(after[1], before[1], world), torusDelta(after[0], before[0], world));
-            const taper = Math.max(.43, 1 - index / (body.length + 14) * .54);
-            const rx = Math.max(2.9, 8.0 * scale * taper);
-            const ry = Math.max(2.5, 6.7 * scale * taper);
-            const gradient = ctx.createRadialGradient(point.x - rx * .34, point.y - ry * .48, 1, point.x, point.y, rx * 1.42);
-            gradient.addColorStop(0, 'rgba(255,255,255,.52)');
-            gradient.addColorStop(.24, player.color);
-            gradient.addColorStop(1, 'rgba(12,20,16,.48)');
-            ctx.beginPath(); ctx.ellipse(point.x, point.y, rx, ry, tangent, 0, Math.PI * 2);
-            ctx.fillStyle = gradient; ctx.fill();
-            ctx.lineWidth = Math.max(.7, 1.05 * scale); ctx.strokeStyle = 'rgba(5,12,9,.62)'; ctx.stroke();
-            ctx.beginPath(); ctx.ellipse(point.x - rx * .12, point.y - ry * .28, Math.max(1, rx * .38), Math.max(.7, ry * .17), tangent - .12, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255,255,255,.19)'; ctx.fill();
-          }
-          const head = points[0];
-          const headAngle = Math.atan2(torusDelta(body[0][1], body[2]?.[1] ?? body[1][1], world), torusDelta(body[0][0], body[2]?.[0] ?? body[1][0], world));
-          ctx.save(); ctx.translate(head.x, head.y); ctx.rotate(headAngle);
-          const headGradient = ctx.createLinearGradient(-8 * scale, -8 * scale, 10 * scale, 8 * scale);
-          headGradient.addColorStop(0, 'rgba(255,255,255,.92)'); headGradient.addColorStop(.2, player.color); headGradient.addColorStop(1, 'rgba(10,18,14,.52)');
-          ctx.beginPath(); ctx.ellipse(0, 0, Math.max(7, 12.2 * scale), Math.max(6, 9.1 * scale), 0, 0, Math.PI * 2);
-          ctx.fillStyle = headGradient; ctx.fill(); ctx.lineWidth = Math.max(.8, 1.2 * scale); ctx.strokeStyle = 'rgba(5,12,9,.66)'; ctx.stroke();
-          for (const side of [-1, 1]) {
-            ctx.beginPath(); ctx.arc(3.8 * scale, side * 4.5 * scale, Math.max(1.8, 2.7 * scale), 0, Math.PI * 2); ctx.fillStyle = '#f6fff8'; ctx.fill();
-            ctx.beginPath(); ctx.arc(4.5 * scale, side * 4.45 * scale, Math.max(1, 1.25 * scale), 0, Math.PI * 2); ctx.fillStyle = '#17221c'; ctx.fill();
-            ctx.beginPath(); ctx.arc(4.9 * scale, side * 4.05 * scale, Math.max(.45, .6 * scale), 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
-          }
-          ctx.beginPath(); ctx.arc(9.2 * scale, -2.0 * scale, Math.max(.55, .8 * scale), 0, Math.PI * 2); ctx.arc(9.2 * scale, 2.0 * scale, Math.max(.55, .8 * scale), 0, Math.PI * 2); ctx.fillStyle = 'rgba(10,18,14,.72)'; ctx.fill();
-          ctx.restore();
-          if (player.id === state.gamePlayerId) {
-            ctx.beginPath(); ctx.arc(head.x, head.y, 17 * scale + Math.sin(performance.now() * .006) * 1.5, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(210,245,222,.38)'; ctx.lineWidth = 1.2; ctx.stroke();
-          }
-          if (scale > .68 || player.id === state.gamePlayerId) {
-            ctx.font = '600 11px Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(242,250,245,.94)';
-            ctx.shadowColor = '#101713'; ctx.shadowBlur = 5; ctx.fillText(player.name, head.x, head.y - 20 * scale, 210); ctx.shadowBlur = 0;
-          }
-        }
-        drawGameEffects(snap, dt, width, height, world, scale);
-        drawGameMinimap(snap);
-        if (me) {
-          $('#scoreValue').textContent = String(me.score || 0);
-          $('#onlineValue').textContent = String(snap.online || (snap.players || []).length);
-          if (!me.alive) showDeathOverlay(); else if ($('#gameOverlay').dataset.mode === 'death') hideGameOverlay();
-        }
-        // Compact live ranking.
-        const ranking = [...(snap.players || [])].sort((a,b) => (b.score || 0) - (a.score || 0)).slice(0, 4);
-        if (ranking.length) {
-          const lines = ranking.map((p, i) => `${i + 1}. ${String(p.name).slice(0, 33)}  ${p.score || 0}`).join('   ·   ');
-          $('#gameHint').textContent = isTouchDevice() ? `کنترل با جوی‌استیک · ${lines}` : `حرکت موس برای تغییر مسیر · ${lines}`;
-        }
-        startGameRendering();
-      }
-      function isTouchDevice() { return window.matchMedia('(pointer: coarse)').matches; }
-      function showGameOverlay(mode, title, message) {
-        const overlay = $('#gameOverlay'); overlay.classList.remove('hidden'); overlay.dataset.mode = mode;
-        $('#overlayTitle').textContent = title; $('#overlayMessage').textContent = message;
-        $('#respawnButton').classList.toggle('hidden', mode !== 'death');
-        $('#reconnectButton').classList.toggle('hidden', mode !== 'disconnect');
-        $('#returnGamesButton').classList.toggle('hidden', !['disconnect', 'error'].includes(mode));
-      }
-      function hideGameOverlay() { $('#gameOverlay').classList.add('hidden'); $('#gameOverlay').dataset.mode = ''; }
-      function showDeathOverlay() { if ($('#gameOverlay').dataset.mode !== 'death') showGameOverlay('death', 'مار تو حذف شد', 'می‌توانی دوباره در همین لابی و در یک نقطهٔ امن شروع کنی.'); }
-      function sendAngle(angle) {
-        if (!Number.isFinite(angle)) return;
-        if (state.gameSocket?.readyState !== WebSocket.OPEN) return;
-        const normalized = (angle + Math.PI) % (2 * Math.PI) - Math.PI;
-        if (state.lastInputAngle !== null && Math.abs(normalized - state.lastInputAngle) < .055) return;
-        state.lastInputAngle = normalized;
-        state.gameSocket.send(JSON.stringify({ type: 'input', angle: normalized }));
-      }
-      function handlePointerMove(event) {
-        if (isTouchDevice() || state.page !== 'game') return;
-        const rect = canvas.getBoundingClientRect();
-        const angle = Math.atan2(event.clientY - (rect.top + rect.height / 2), event.clientX - (rect.left + rect.width / 2));
-        state.pointerAngle = angle; sendAngle(angle);
-      }
-      canvas.addEventListener('pointermove', handlePointerMove);
-      function setupJoystick() {
-        const joystick = $('#joystick'), knob = $('#joystickKnob');
-        const center = 58, max = 37;
-        joystick.addEventListener('pointerdown', event => {
-          event.preventDefault(); state.joystickActive = true; state.joystickPointer = event.pointerId; joystick.setPointerCapture(event.pointerId); move(event);
-        });
-        joystick.addEventListener('pointermove', event => { if (state.joystickActive && event.pointerId === state.joystickPointer) { event.preventDefault(); move(event); } });
-        const release = event => {
-          if (!state.joystickActive || event.pointerId !== state.joystickPointer) return;
-          state.joystickActive = false; state.joystickPointer = null; knob.style.transform = 'translate(0,0)';
-        };
-        joystick.addEventListener('pointerup', release); joystick.addEventListener('pointercancel', release); joystick.addEventListener('lostpointercapture', () => { state.joystickActive = false; knob.style.transform = 'translate(0,0)'; });
-        function move(event) {
-          const rect = joystick.getBoundingClientRect();
-          const dx = event.clientX - (rect.left + center), dy = event.clientY - (rect.top + center);
-          const length = Math.hypot(dx, dy) || 1; const factor = Math.min(1, max / length);
-          const x = dx * factor, y = dy * factor;
-          knob.style.transform = `translate(${x}px, ${y}px)`;
-          sendAngle(Math.atan2(y, x));
-        }
-      }
-      setupJoystick();
-
-      async function enterLobby() {
-        const button = $('#lobbyActionButton');
-        if (!state.gameReady) return;
-        if (!state.playerName) { showToast('ابتدا نام بازیکن را ذخیره کن.'); $('#playerNameInput').focus(); return; }
-        button.disabled = true; button.innerHTML = '<span>در حال ورود به لابی...</span>';
-        try {
-          let result;
-          if (state.lobby.active) {
-            try { result = await apiRequest('game', '/api/lobby/join', { method: 'POST', body: { display_name: state.playerName } }); }
-            catch (error) { if (!/404|لابی فعالی/.test(error.message)) throw error; result = await apiRequest('game', '/api/lobby/create', { method: 'POST', body: { display_name: state.playerName } }); }
-          } else {
-            result = await apiRequest('game', '/api/lobby/create', { method: 'POST', body: { display_name: state.playerName } });
-          }
-          state.gamePlayerId = result.player_id; state.gameResumeToken = result.resume_token; state.gameWorld = Number(result.world_size || 7200);
-          sessionStorage.setItem('sagsibil_snake_resume', result.resume_token);
-          showPage('game'); resizeCanvas();
-          await openGameSocket(result.ticket);
-        } catch (error) {
-          state.gameIntentionalClose = true;
-          try { state.gameSocket?.close(); } catch (_) {}
-          state.gameSocket = null;
-          state.gamePlayerId = null;
-          state.gameResumeToken = null;
-          sessionStorage.removeItem('sagsibil_snake_resume');
-          showPage('games');
-          showToast(error.message || 'ورود به لابی ناموفق بود.');
-          await refreshLobby();
-        } finally { if (state.page === 'games') button.disabled = !state.gameReady; }
-      }
-      function openGameSocket(ticket) {
-        return new Promise((resolve, reject) => {
-          state.gameIntentionalClose = false;
-          const socket = new WebSocket(`${gameWsBase()}/ws/game?ticket=${encodeURIComponent(ticket)}`);
-          state.gameSocket = socket;
-          let settled = false;
-          const timeout = setTimeout(() => { if (!settled) { settled = true; try { socket.close(); } catch (_) {} reject(new Error('مهلت اتصال به سرور بازی تمام شد.')); } }, 9000);
-          socket.onopen = () => {
-            if (!settled) { settled = true; clearTimeout(timeout); resolve(); }
-            clearInterval(state.heartbeatTimer);
-            state.heartbeatTimer = setInterval(() => { if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'ping' })); }, 5000);
-            state.reconnectAttempts = 0; hideGameOverlay();
-          };
-          socket.onmessage = event => {
-            let message; try { message = JSON.parse(event.data); } catch (_) { return; }
-            if (message.type === 'welcome') { state.gamePlayerId = message.player_id; state.gameResumeToken = message.resume_token; state.gameWorld = message.world_size || 7200; state.lastGameEventId = Number(message.event_seq || 0); state.gameEffects = []; }
-            if (message.type === 'snapshot') {
-              processGameEvents(message);
-              state.previousSnapshot = state.gameState;
-              state.previousSnapshotAt = state.lastSnapshotAt;
-              state.gameState = message;
-              state.lastSnapshotAt = performance.now();
-            }
-            if (message.type === 'pong') return;
-          };
-          socket.onerror = () => { if (!settled) { settled = true; clearTimeout(timeout); reject(new Error('اتصال WebSocket برقرار نشد.')); } };
-          socket.onclose = () => {
-            clearInterval(state.heartbeatTimer); state.heartbeatTimer = null;
-            if (!settled) { settled = true; clearTimeout(timeout); reject(new Error('اتصال بازی برقرار نشد.')); }
-            if (!state.gameIntentionalClose && state.page === 'game') scheduleReconnect();
-          };
-        });
-      }
-      function scheduleReconnect() {
-        if (state.reconnectTimer || state.gameIntentionalClose) return;
-        showGameOverlay('disconnect', 'ارتباط قطع شد', 'اتصال به جهان بازی قطع شده است. در حال تلاش برای بازگشت به همان لابی...');
-        const delay = Math.min(7000, 900 * (2 ** Math.min(state.reconnectAttempts, 3)));
-        state.reconnectAttempts++;
-        state.reconnectTimer = setTimeout(async () => { state.reconnectTimer = null; await reconnectGame(); }, delay);
-      }
-      async function reconnectGame() {
-        if (!state.gameResumeToken) { showGameOverlay('error', 'نشست بازی پیدا نشد', 'برای ورود دوباره به لابی برگرد.'); return; }
-        try {
-          const result = await apiRequest('game', '/api/lobby/reconnect', { method: 'POST', body: { resume_token: state.gameResumeToken } });
-          state.gamePlayerId = result.player_id; await openGameSocket(result.ticket);
-        } catch (error) {
-          // A browser refresh can reach the API a moment before the server
-          // observes the old WebSocket closing. Retry the transient 409.
-          if (error.status === 409 && state.reconnectAttempts < 4 && !state.gameIntentionalClose) {
-            state.reconnectAttempts++;
-            showGameOverlay('disconnect', 'در حال بازیابی اتصال', 'سرور هنوز اتصال قبلی را آزاد نکرده؛ دوباره تلاش می‌کنیم...');
-            state.reconnectTimer = setTimeout(() => { state.reconnectTimer = null; reconnectGame(); }, 750);
-            return;
-          }
-          showGameOverlay('error', 'لابی دیگر در دسترس نیست', 'مهلت بازگشت تمام شده یا لابی بسته شده است.');
-          $('#returnGamesButton').classList.remove('hidden');
-        }
-      }
-      $('#lobbyActionButton').addEventListener('click', enterLobby);
-      $('#respawnButton').addEventListener('click', () => { if (state.gameSocket?.readyState === WebSocket.OPEN) { state.gameSocket.send(JSON.stringify({ type: 'respawn' })); hideGameOverlay(); } });
-      $('#reconnectButton').addEventListener('click', () => { clearTimeout(state.reconnectTimer); state.reconnectTimer = null; reconnectGame(); });
-      $('#returnGamesButton').addEventListener('click', () => exitGame());
-      async function exitGame() {
-        state.gameIntentionalClose = true; clearTimeout(state.reconnectTimer); state.reconnectTimer = null; clearInterval(state.heartbeatTimer); state.heartbeatTimer = null;
-        if (state.gameResumeToken) {
-          try { await apiRequest('game', '/api/lobby/leave', { method: 'POST', body: { resume_token: state.gameResumeToken } }); } catch (_) {}
-        } else if (state.gameSocket?.readyState === WebSocket.OPEN) {
-          try { state.gameSocket.send(JSON.stringify({ type: 'leave' })); } catch (_) {}
-        }
-        try { state.gameSocket?.close(1000, 'player left'); } catch (_) {}
-        state.gameSocket = null; state.gameState = null; state.gamePlayerId = null; state.gameResumeToken = null; state.lastInputAngle = null; state.lastGameEventId = 0; state.gameEffects = [];
-        sessionStorage.removeItem('sagsibil_snake_resume'); hideGameOverlay(); showPage('games'); await refreshLobby();
-      }
-      $('#exitGameButton').addEventListener('click', exitGame);
-      window.addEventListener('resize', () => { if (state.page === 'game') resizeCanvas(); });
+        showPage('game');
+      });
+      $('#exitGameButton').addEventListener('click', () => showPage('games'));
+      $('#respawnButton').addEventListener('click', () => window.SagsibilSnake?.respawn());
+      window.addEventListener('resize', () => {
+        if (state.page === 'game') window.SagsibilSnake?.resize();
+      });
       window.addEventListener('pagehide', () => {
-        // Also clear rendered messages so a BFCache restore cannot resurrect them.
         clearInMemoryChat();
+        window.SagsibilSnake?.stop();
       });
       window.addEventListener('beforeunload', () => {
         clearInMemoryChat();
-        state.gameIntentionalClose = true;
-        try { state.gameSocket?.close(1000, 'page closed'); } catch (_) {}
-        try { state.statusSocket?.close(); } catch (_) {}
+        window.SagsibilSnake?.stop();
       });
 
       // ----------------------------- Nav ------------------------------
@@ -1664,32 +1255,223 @@
 
       // A reconnect token is only used for an accidental short disconnect.
       // Deliberate exit always clears it on the server and in sessionStorage.
-      async function boot() {
-        const query = new URLSearchParams(window.location.search);
-        const openTarget = query.get('open');
-        if (query.has('open')) {
-          query.delete('open');
-          const clean = `${window.location.pathname}${query.toString() ? `?${query}` : ''}${window.location.hash}`;
-          history.replaceState(null, '', clean);
-        }
+      function boot() {
         loadPlayerName();
-        const savedResumeToken = sessionStorage.getItem('sagsibil_snake_resume');
-        if (savedResumeToken && openTarget === 'game') {
-          state.gameResumeToken = savedResumeToken;
-          showPage('game');
-          resizeCanvas();
-          state.reconnectAttempts = 0;
-          setTimeout(() => reconnectGame(), 300);
-        } else if (openTarget === 'games') {
-          showPage('games');
-        } else {
-          showPage('chat');
-        }
-        resizeCanvas();
-        if (state.page === 'game') startGameRendering();
+        refreshOfflineGameMenu();
+        showPage('chat');
       }
       boot();
     })();
   </script>
+<script>
+(() => {
+  'use strict';
+  const map = {
+    '#score':'#scoreValue','#players':'#onlineValue','#miniMap':'#gameMiniMap',
+    '#gameTip':'#gameHint','#knob':'#joystickKnob','#gameToast':'#gameToast',
+    '#killBanner':'#killBanner','#exitGame':'#exitGameButton'
+  };
+  const ge = selector => document.querySelector(map[selector] || selector);
+  const choose = list => list[Math.floor(Math.random()*list.length)];
+  const g = {page:'games',playerName:'',running:false,raf:0,lastTime:0,snakes:[],foods:[],effects:[],w:0,h:0,dpr:1,ctx:null,world:2240,maxFood:220,aim:null,joystick:false,joystickPid:null,toastTimer:0,flashUntil:0,shakeUntil:0,botCount:5,needsInit:true};
+let WORLD=2100;
+const SEG=6.2,MAX_FOOD=220,BOT_NAMES=['RavenBot','Sibil','Pixel','Ninja','Mori'];
+const BOT_COLORS=['#e5bd75','#7ec8dc','#d39ae6','#ef9c9c','#b6c4ee'];
+const rand=(a,b)=>a+Math.random()*(b-a),wrap=v=>((v%WORLD)+WORLD)%WORLD;
+function worldSizeForPlayers(count){return Math.min(3000,Math.max(1120,560+count*280));}
+function foodBudgetForPlayers(count){return Math.min(MAX_FOOD,42+count*25);}
+function delta(v,origin){let d=v-origin;if(d>WORLD/2)d-=WORLD;if(d<-WORLD/2)d+=WORLD;return d}
+function dist2(a,b){const dx=delta(a.x,b.x),dy=delta(a.y,b.y);return dx*dx+dy*dy}
+function angleDiff(a,b){let d=(b-a+Math.PI*3)%(Math.PI*2)-Math.PI;return d}
+function createSnake(name,color,isPlayer=false,index=0){
+  const margin=Math.min(170,WORLD*.16),x=rand(margin,WORLD-margin),y=rand(margin,WORLD-margin),angle=rand(-Math.PI,Math.PI),length=isPlayer?25:Math.floor(rand(18,30)),segs=[];
+  for(let i=0;i<length;i++)segs.push({x:wrap(x-Math.cos(angle)*i*SEG),y:wrap(y-Math.sin(angle)*i*SEG)});
+  return{id:isPlayer?'player':`bot-${index}`,botIndex:index,name,color,x,y,angle,length,segments:segs,score:0,kills:0,deaths:0,isPlayer,alive:true,speed:isPlayer?148:rand(120,142),thinkAt:0,target:null,wander:rand(-.4,.4),respawnAt:0,trail:0,shieldUntil:0,desired:angle,role:isPlayer?'player':['forager','hunter','scout','ambusher','survivor'][index%5]};
+}
+function spawnFood(count=1){for(let i=0;i<count&&g.foods.length<g.maxFood;i++)g.foods.push({x:rand(25,WORLD-25),y:rand(25,WORLD-25),r:rand(3.8,5.3),color:choose(['#b5edc5','#f2d18a','#8fd0df','#d3a7e9']),drop:false});}
+function initWorld(){
+  g.botCount=5;
+  const total=g.botCount+1;WORLD=worldSizeForPlayers(total);g.world=WORLD;g.maxFood=foodBudgetForPlayers(total);g.effects=[];g.flashUntil=0;g.shakeUntil=0;
+  g.snakes=[createSnake(g.playerName||'Player','#b5edc5',true),...BOT_NAMES.slice(0,g.botCount).map((n,i)=>createSnake(n,BOT_COLORS[i],false,i))];
+  g.foods=[];spawnFood(g.maxFood);ge('#onlineValue').textContent=String(total);updateHud();
+}
+function nearestFood(s){let best=null,bestD=Infinity;for(const f of g.foods){const d=dist2(s,f);if(d<bestD){bestD=d;best=f}}return best}
+function obstacleSteer(s){let avoidX=0,avoidY=0;const look=125;for(const other of g.snakes){if(!other.alive)continue;for(let i=other===s?9:5;i<other.segments.length;i+=6){const p=other.segments[i],dx=delta(s.x,p.x),dy=delta(s.y,p.y),d2=dx*dx+dy*dy;if(d2<look*look&&d2>1){const strength=(look-Math.sqrt(d2))/look;avoidX+=(dx/Math.sqrt(d2))*strength;avoidY+=(dy/Math.sqrt(d2))*strength;}}}return Math.hypot(avoidX,avoidY)>.02?Math.atan2(avoidY,avoidX):null}
+function botThink(s,dt,now){if(now<s.thinkAt)return;s.thinkAt=now+rand(180,420);const f=nearestFood(s);if(f)s.target=f;const avoid=obstacleSteer(s);let desired=s.angle;if(s.target){const dx=delta(s.target.x,s.x),dy=delta(s.target.y,s.y);desired=Math.atan2(dy,dx)}else desired+=s.wander;if(avoid!==null){const diff=angleDiff(desired,avoid);desired=avoid+diff*.22;}else{s.wander+=rand(-.24,.24);desired+=s.wander*.12;}s.desired=desired;}
+function dropSnakeFood(s){
+  // One pellet per body segment: the dropped food follows the exact path/length of the defeated snake.
+  const points=[{x:s.x,y:s.y},...s.segments];
+  for(let i=0;i<points.length;i++){const p=points[i];g.foods.push({x:p.x,y:p.y,r:4.15,color:s.color,drop:true,dropIndex:i,life:18});}
+}
+function spawnDeathEffects(s,now){
+  g.effects.push({kind:'ring',x:s.x,y:s.y,color:s.color,age:0,duration:.72});
+  for(let i=0;i<26;i++){const a=rand(0,Math.PI*2),speed=rand(42,180);g.effects.push({kind:'particle',x:s.x,y:s.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,color:s.color,r:rand(1.8,4.2),age:0,duration:rand(.42,.9)});}
+  if(s.isPlayer){g.flashUntil=now+640;g.shakeUntil=now+420;}
+}
+let killBannerTimer=0;
+function showKillBanner(text,kind='kill'){const el=ge('#killBanner');el.textContent=text;el.style.borderColor=kind==='death'?'rgba(255,170,170,.65)':'rgba(190,245,205,.6)';el.style.background=kind==='death'?'rgba(67,37,39,.95)':'rgba(36,56,43,.94)';el.classList.add('show');clearTimeout(killBannerTimer);killBannerTimer=setTimeout(()=>el.classList.remove('show'),1700);}
+function killSnake(victim,killer,now){
+  if(!victim.alive)return;victim.alive=false;victim.deaths++;victim.respawnAt=now+(victim.isPlayer?2600:1900);dropSnakeFood(victim);spawnDeathEffects(victim,now);
+  if(killer&&killer!==victim){killer.kills++;killer.score+=5;killer.length=Math.min(100,killer.length+2);}
+  if(victim.isPlayer){const by=killer?`توسط ${killer.name} حذف شدی`:'با بدن خودت برخورد کردی';gameToast(`${by}؛ غذاها روی مسیر مار افتادند`);showKillBanner('حذف شدی! چند لحظه دیگر برمی‌گردی','death');}
+  else if(killer?.isPlayer){gameToast(`مار ${victim.name} حذف شد؛ غذاها آزاد شدند`);showKillBanner(`+۵ امتیاز · ${victim.name} حذف شد`,'kill');}
+  else if(killer){showKillBanner(`${killer.name} مار ${victim.name} را حذف کرد`,'kill');}
+}
+function updateSnake(s,dt,now){
+  if(!s.alive){if(now>=s.respawnAt){const keep={id:s.id,kills:s.kills,deaths:s.deaths,botIndex:s.botIndex};const fresh=createSnake(s.name,s.color,s.isPlayer,s.botIndex);Object.assign(s,fresh,keep,{shieldUntil:now+1450});if(s.isPlayer){gameToast('دوباره وارد بازی شدی؛ محافظت کوتاه فعاله');hideDeathOverlay();}}return;}
+  if(!s.isPlayer)botThink(s,dt,now);else if(g.aim!==null)s.desired=g.aim;
+  if(s.desired!==undefined){const diff=angleDiff(s.angle,s.desired),maxTurn=(s.isPlayer?3.3:2.1)*dt;s.angle+=Math.max(-maxTurn,Math.min(maxTurn,diff));}
+  const speed=s.speed*(s.isPlayer?1:1+Math.min(s.score,12)*.004),dx=Math.cos(s.angle)*speed*dt,dy=Math.sin(s.angle)*speed*dt;s.x=wrap(s.x+dx);s.y=wrap(s.y+dy);s.trail+=Math.hypot(dx,dy);
+  if(s.trail>=SEG){s.trail-=SEG;s.segments.unshift({x:s.x,y:s.y});while(s.segments.length<s.length)s.segments.push(s.segments[s.segments.length-1]||{x:s.x,y:s.y});while(s.segments.length>s.length)s.segments.pop();}
+  for(let i=g.foods.length-1;i>=0;i--){const f=g.foods[i];if(dist2({x:s.x,y:s.y},f)<15.5*15.5){g.foods.splice(i,1);s.score+=f.drop?1:1;s.length=Math.min(120,s.length+(f.drop?1:1));spawnFood(1);}}
+}
+function hitCheck(s,now){
+  if(!s.alive||s.shieldUntil>now)return;
+  for(let i=10;i<s.segments.length;i+=2){if(dist2(s,s.segments[i])<11.5*11.5){killSnake(s,null,now);return;}}
+  for(const other of g.snakes){if(other===s||!other.alive)continue;for(let i=5;i<other.segments.length;i+=2){if(dist2(s,other.segments[i])<12.5*12.5){killSnake(s,other,now);return;}}}
+}
+function updateHud(){const p=g.snakes.find(s=>s.isPlayer);if(!p)return;ge('#scoreValue').textContent=String(p.score);ge('#onlineValue').textContent=String(g.snakes.length);}
+function gameToast(msg){const el=ge('#gameToast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+function resizeCanvas(){const c=ge('#gameCanvas');const r=c.getBoundingClientRect();g.dpr=Math.min(devicePixelRatio||1,2);g.w=r.width;g.h=r.height;c.width=Math.max(1,Math.floor(r.width*g.dpr));c.height=Math.max(1,Math.floor(r.height*g.dpr));g.ctx=c.getContext('2d');g.ctx.setTransform(g.dpr,0,0,g.dpr,0,0)}
+function screenXY(x,y,camera){return{x:g.w/2+delta(x,camera.x)*camera.zoom,y:g.h/2+delta(y,camera.y)*camera.zoom}}
+function drawGrid(camera){const c=g.ctx,z=camera.zoom,step=90*z,ox=g.w/2-((camera.x%90)*z%step),oy=g.h/2-((camera.y%90)*z%step);c.save();c.strokeStyle='rgba(255,255,255,.055)';c.lineWidth=1;for(let x=ox;x<g.w;x+=step){c.beginPath();c.moveTo(x,0);c.lineTo(x,g.h);c.stroke()}for(let y=oy;y<g.h;y+=step){c.beginPath();c.moveTo(0,y);c.lineTo(g.w,y);c.stroke()}c.restore()}
+function drawFood(camera,now){const c=g.ctx;for(const f of g.foods){const p=screenXY(f.x,f.y,camera);if(p.x< -20||p.y< -20||p.x>g.w+20||p.y>g.h+20)continue;const pulse=f.drop?1+Math.sin(now*.006+f.dropIndex*.5)*.10:1,r=Math.max(2.1,f.r*camera.zoom*pulse);c.save();c.globalAlpha=f.drop?.92:1;c.beginPath();c.fillStyle=f.color;c.shadowColor=f.color;c.shadowBlur=f.drop?8:11;c.arc(p.x,p.y,r,0,Math.PI*2);c.fill();c.shadowBlur=0;c.beginPath();c.fillStyle='rgba(255,255,255,.48)';c.arc(p.x-r*.25,p.y-r*.27,Math.max(1,r*.24),0,Math.PI*2);c.fill();c.restore();}}
+function drawSnake(s,camera,now){
+  if(!s.alive)return;const c=g.ctx,z=camera.zoom;if(s.segments.length<2)return;c.save();
+  const points=[{x:s.x,y:s.y},...s.segments];
+  // Individual overlapping body capsules create visible joints instead of a single uniform stroke.
+  for(let i=points.length-1;i>=1;i--){const p=points[i],prev=points[i-1],next=points[Math.min(points.length-1,i+1)],q=screenXY(p.x,p.y,camera),dx=delta(prev.x,next.x),dy=delta(prev.y,next.y),tangent=Math.atan2(dy,dx),taper=Math.max(.48,1-(i/(points.length+3))*.48),rx=Math.max(3.2,7.3*z*taper),ry=Math.max(2.8,6.35*z*taper);
+    const grad=c.createRadialGradient(q.x-rx*.35,q.y-ry*.55,1,q.x,q.y,rx*1.35);grad.addColorStop(0,'rgba(255,255,255,.58)');grad.addColorStop(.24,s.color);grad.addColorStop(1,'rgba(15,22,22,.35)');
+    c.beginPath();c.ellipse(q.x,q.y,rx,ry,tangent,0,Math.PI*2);c.fillStyle=grad;c.fill();c.lineWidth=Math.max(.7,1.05*z);c.strokeStyle='rgba(14,20,20,.48)';c.stroke();
+    c.beginPath();c.ellipse(q.x-rx*.12,q.y-ry*.30,Math.max(1,rx*.36),Math.max(.8,ry*.18),tangent-.12,0,Math.PI*2);c.fillStyle='rgba(255,255,255,.20)';c.fill();
+    if(i%2===0){c.beginPath();c.arc(q.x,q.y,Math.max(1,1.15*z),0,Math.PI*2);c.fillStyle='rgba(20,25,25,.22)';c.fill();}
+  }
+  const h=screenXY(s.x,s.y,camera);c.save();c.translate(h.x,h.y);c.rotate(s.angle);
+  const headGrad=c.createLinearGradient(-7*z,-8*z,9*z,8*z);headGrad.addColorStop(0,'#ffffff');headGrad.addColorStop(.20,s.color);headGrad.addColorStop(1,'rgba(18,24,22,.42)');
+  c.beginPath();c.ellipse(0,0,10.4*z,8.5*z,0,0,Math.PI*2);c.fillStyle=headGrad;c.fill();c.lineWidth=Math.max(.8,1.2*z);c.strokeStyle='rgba(12,18,16,.55)';c.stroke();
+  // Eyes are placed on both sides of the snout and look forward.
+  for(const side of [-1,1]){c.beginPath();c.arc(3.2*z,side*4.4*z,2.7*z,0,Math.PI*2);c.fillStyle='#f8fff8';c.fill();c.beginPath();c.arc(4.05*z,side*4.25*z,1.25*z,0,Math.PI*2);c.fillStyle='#1b2520';c.fill();c.beginPath();c.arc(4.42*z,side*4.75*z,.5*z,0,Math.PI*2);c.fillStyle='#fff';c.fill();}
+  c.beginPath();c.arc(8.1*z,-2.1*z,.75*z,0,Math.PI*2);c.arc(8.1*z,2.1*z,.75*z,0,Math.PI*2);c.fillStyle='rgba(20,28,23,.72)';c.fill();c.restore();
+  if(s.shieldUntil>now){c.beginPath();c.strokeStyle=`rgba(210,240,255,${.35+.18*Math.sin(now*.012)})`;c.lineWidth=1.6;c.arc(h.x,h.y,15*z+Math.sin(now*.01)*1.5,0,Math.PI*2);c.stroke();}
+  c.font='10px Tahoma,Arial';c.textAlign='center';c.textBaseline='bottom';c.fillStyle='rgba(255,255,255,.96)';c.shadowColor='#252525';c.shadowBlur=5;c.fillText(s.name,h.x,h.y-16*z);c.restore();
+}
+function drawEffects(camera,dt){const c=g.ctx;for(let i=g.effects.length-1;i>=0;i--){const e=g.effects[i];e.age+=dt;const t=e.age/e.duration;if(t>=1){g.effects.splice(i,1);continue;}const p=screenXY(e.x,e.y,camera);c.save();c.globalAlpha=1-t;if(e.kind==='ring'){c.beginPath();c.arc(p.x,p.y,(8+t*62)*camera.zoom,0,Math.PI*2);c.strokeStyle=e.color;c.lineWidth=Math.max(1,3*(1-t));c.shadowColor=e.color;c.shadowBlur=14;c.stroke();}else{e.x=wrap(e.x+e.vx*dt);e.y=wrap(e.y+e.vy*dt);e.vx*=Math.pow(.08,dt);e.vy*=Math.pow(.08,dt);c.beginPath();c.arc(p.x,p.y,Math.max(.7,e.r*(1-t)*camera.zoom),0,Math.PI*2);c.fillStyle=e.color;c.shadowColor=e.color;c.shadowBlur=8;c.fill();}c.restore();}}
+function drawMiniMap(){const el=ge('#gameMiniMap');if(!el)return;const c=el.getContext('2d'),w=el.width,h=el.height,pad=8;c.clearRect(0,0,w,h);c.fillStyle='#272727';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1;c.strokeRect(.5,.5,w-1,h-1);c.strokeStyle='rgba(255,255,255,.055)';for(let i=1;i<4;i++){c.beginPath();c.moveTo(pad+(w-2*pad)*i/4,pad);c.lineTo(pad+(w-2*pad)*i/4,h-pad);c.stroke();c.beginPath();c.moveTo(pad,pad+(h-2*pad)*i/4);c.lineTo(w-pad,pad+(h-2*pad)*i/4);c.stroke();}for(const sn of g.snakes){if(!sn.alive)continue;const x=pad+sn.x/WORLD*(w-2*pad),y=pad+sn.y/WORLD*(h-2*pad);c.beginPath();c.fillStyle=sn.isPlayer?'#f7fff8':sn.color;c.shadowColor=sn.color;c.shadowBlur=sn.isPlayer?12:5;c.arc(x,y,sn.isPlayer?6:4,0,Math.PI*2);c.fill();if(sn.isPlayer){c.beginPath();c.strokeStyle='#a8efbd';c.lineWidth=2;c.arc(x,y,9,0,Math.PI*2);c.stroke();}}}
+function render(){
+  if(!g.running)return;const c=g.ctx,now=performance.now(),dt=Math.min(.045,(now-g.lastTime)/1000||.016);g.lastTime=now;
+  g.snakes.forEach(s=>updateSnake(s,dt,now));g.snakes.forEach(s=>hitCheck(s,now));g.foods.forEach(f=>{if(f.drop&&Number.isFinite(f.life))f.life-=dt;});g.foods=g.foods.filter(f=>!f.drop||f.life>0);if(g.foods.length<g.maxFood)spawnFood(Math.min(2,g.maxFood-g.foods.length));
+  const player=g.snakes.find(s=>s.isPlayer);if(player){const zoom=Math.max(.78,1-Math.max(0,player.length-30)*.0035),shake=now<g.shakeUntil?rand(-3.2,3.2):0,camera={x:player.x,y:player.y,zoom,shake};c.save();c.translate(shake,shake*.6);c.fillStyle='#303030';c.fillRect(-6,-6,g.w+12,g.h+12);drawGrid(camera);drawFood(camera,now);g.snakes.filter(s=>!s.isPlayer).forEach(s=>drawSnake(s,camera,now));drawSnake(player,camera,now);drawEffects(camera,dt);if(now<g.flashUntil){c.fillStyle=`rgba(160,28,35,${.16*(1-(g.flashUntil-now)/640)})`;c.fillRect(0,0,g.w,g.h);}c.restore();drawMiniMap();updateHud();}
+  g.raf=requestAnimationFrame(render);
+}
+function startGame(){if(g.running)return;if(g.needsInit){initWorld();g.needsInit=false;}resizeCanvas();g.running=true;g.page='game';g.lastTime=performance.now();ge('#gameHint').textContent=matchMedia('(pointer:coarse)').matches?'جوی‌استیک را حرکت بده تا مسیر مار عوض شود':'موس را حرکت بده یا از کلیدهای جهت استفاده کن';g.raf=requestAnimationFrame(render)}
+function stopGame(){g.running=false;cancelAnimationFrame(g.raf);g.raf=0;g.aim=null;g.needsInit=true;g.page='games';}
+
+
+function botThink(s,dt,now){
+  if(now<s.thinkAt)return;
+  s.thinkAt=now+rand(105,235);
+  const role=['forager','hunter','scout','ambusher','survivor'][s.botIndex%5];
+  const live=g.snakes.filter(o=>o!==s&&o.alive);
+  const food=nearestFood(s);
+  let targetAngle=s.angle;
+  if(food){
+    const dx=delta(food.x,s.x),dy=delta(food.y,s.y);
+    targetAngle=Math.atan2(dy,dx);
+  } else {
+    s.wander+=rand(-.22,.22);
+    targetAngle+=s.wander*.18;
+  }
+  let prey=null,preyPoint=null,preyScore=Infinity;
+  if(role==='hunter'||role==='ambusher'){
+    for(const other of live){
+      if(other.length>s.length*1.12)continue;
+      const d=Math.sqrt(dist2(s,other));
+      if(d>520)continue;
+      const body=other.segments;
+      for(let i=4;i<Math.min(body.length,30);i+=4){
+        const p=body[i],pd=Math.hypot(delta(p.x,s.x),delta(p.y,s.y));
+        if(pd<preyScore){preyScore=pd;prey=other;preyPoint={x:p.x,y:p.y};}
+      }
+    }
+    if(prey&&preyPoint&&preyScore<350){
+      const lead=.35+Math.min(.45,preyScore/700);
+      preyPoint={x:wrap(preyPoint.x+Math.cos(prey.angle)*prey.speed*lead),y:wrap(preyPoint.y+Math.sin(prey.angle)*prey.speed*lead)};
+      const attackAngle=Math.atan2(delta(preyPoint.y,s.y),delta(preyPoint.x,s.x));
+      targetAngle=angleDiff(targetAngle,attackAngle)*.32+attackAngle*.68;
+    }
+  }
+  let fleeX=0,fleeY=0;
+  for(const other of live){
+    const dx=delta(s.x,other.x),dy=delta(s.y,other.y),d=Math.hypot(dx,dy)||1;
+    const danger=other.length>s.length*1.18||other.score>s.score+12;
+    if(danger&&d<330){const power=(330-d)/330*(1+Math.min(1,(other.length-s.length)/45));fleeX+=(dx/d)*power;fleeY+=(dy/d)*power;}
+  }
+  if(Math.hypot(fleeX,fleeY)>.08){
+    const fleeAngle=Math.atan2(fleeY,fleeX);
+    targetAngle=angleDiff(targetAngle,fleeAngle)*.28+fleeAngle*.72;
+  }
+  const offsets=[-1.25,-.88,-.55,-.28,0,.28,.55,.88,1.25];
+  let bestAngle=targetAngle,bestValue=-Infinity;
+  for(const offset of offsets){
+    const angle=targetAngle+offset;
+    let value=-Math.abs(offset)*(.10+(role==='survivor'?.08:0));
+    let minClear=260,collisionRisk=0;
+    for(const t of [.32,.62,.95,1.3]){
+      const px=wrap(s.x+Math.cos(angle)*s.speed*t),py=wrap(s.y+Math.sin(angle)*s.speed*t);
+      const probe={x:px,y:py};
+      for(const other of g.snakes){
+        if(!other.alive)continue;
+        const stride=other===s?4:3;
+        for(let i=other===s?12:4;i<other.segments.length;i+=stride){
+          const p=other.segments[i],d=Math.sqrt(dist2(probe,p));
+          if(d<minClear)minClear=d;
+          if(d<22)collisionRisk+=((22-d)/22)*5.5;
+          else if(d<74)collisionRisk+=((74-d)/74)*.65;
+        }
+      }
+      if(food){const fd=Math.hypot(delta(food.x,px),delta(food.y,py));value+=(1/(1+fd/110))*(t===.62?1.5:1);}
+      if(preyPoint){const pd=Math.hypot(delta(preyPoint.x,px),delta(preyPoint.y,py));value+=(1/(1+pd/90))*(role==='ambusher'?1.9:1.25);}
+      // A nearby larger rival makes routes that approach its head/body less attractive.
+      for(const other of live){
+        if(other.length<s.length*1.12)continue;
+        const d=Math.hypot(delta(other.x,px),delta(other.y,py));
+        if(d<135)collisionRisk+=((135-d)/135)*2.4;
+      }
+    }
+    value+=Math.min(1.2,minClear/220)-collisionRisk;
+    if(role==='scout')value+=rand(-.045,.045);
+    if(role==='forager'&&food)value+=.16;
+    if(role==='survivor')value+=Math.min(.5,minClear/250);
+    if(value>bestValue){bestValue=value;bestAngle=angle;}
+  }
+  // Blend a short-range repulsion vector to avoid getting trapped against a body.
+  const avoid=obstacleSteer(s);
+  if(avoid!==null){const strength=role==='survivor'?.5:.28;bestAngle=angleDiff(bestAngle,avoid)*strength+avoid*(1-strength);}
+  s.desired=bestAngle;
+}
+
+
+function showDeathOverlay(){const overlay=ge('#gameOverlay');overlay.classList.remove('hidden');overlay.dataset.mode='death';ge('#overlayTitle').textContent='مار تو حذف شد';ge('#overlayMessage').textContent='می‌توانی همین حالا دوباره شروع کنی یا چند لحظه صبر کنی تا خودکار برگردی.';}
+function hideDeathOverlay(){ge('#gameOverlay').classList.add('hidden');ge('#gameOverlay').dataset.mode='';}
+function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.respawnAt=0;hideDeathOverlay();}
+
+  const canvas=ge('#gameCanvas');
+  canvas.addEventListener('pointermove',e=>{if(!g.running||e.pointerType==='touch')return;const dx=e.clientX-g.w/2,dy=e.clientY-g.h/2;if(Math.hypot(dx,dy)>8)g.aim=Math.atan2(dy,dx);});
+  window.addEventListener('keydown',e=>{if(!g.running)return;const keys={ArrowUp:-Math.PI/2,ArrowDown:Math.PI/2,ArrowLeft:Math.PI,ArrowRight:0,w:-Math.PI/2,s:Math.PI/2,a:Math.PI,d:0};if(keys[e.key]!==undefined){e.preventDefault();g.aim=keys[e.key];}});
+  const joy=ge('#joystick'),knob=ge('#joystickKnob');
+  joy.addEventListener('pointerdown',e=>{if(!g.running)return;g.joystick=true;g.joystickPid=e.pointerId;joy.setPointerCapture(e.pointerId);moveJoy(e);});
+  joy.addEventListener('pointermove',e=>{if(g.joystick&&e.pointerId===g.joystickPid)moveJoy(e);});
+  function moveJoy(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy)||1,k=Math.min(1,42/len),x=dx*k,y=dy*k;knob.style.transform=`translate(${x}px,${y}px)`;if(len>7)g.aim=Math.atan2(dy,dx);}
+  function endJoy(e){if(e.pointerId!==g.joystickPid)return;g.joystick=false;g.joystickPid=null;knob.style.transform='translate(0,0)';}
+  joy.addEventListener('pointerup',endJoy);joy.addEventListener('pointercancel',endJoy);joy.addEventListener('lostpointercapture',()=>{g.joystick=false;knob.style.transform='translate(0,0)';});
+  window.addEventListener('resize',()=>{if(g.running){resizeCanvas();drawMiniMap();}});
+  ge('#respawnButton').addEventListener('click',respawnPlayer);
+  function start(name){g.playerName=name||'Player';g.needsInit=true;startGame();}
+  function stop(){stopGame();}
+  window.SagsibilSnake={start,stop,resize:resizeCanvas,respawn:respawnPlayer};
+  window.addEventListener('pagehide',stopGame);
+})();
+
+</script>
 </body>
 </html>
