@@ -1262,6 +1262,8 @@
     #gamesPage .game-tile-art { transition:transform .28s cubic-bezier(.2,.8,.2,1), color .25s ease; }
     #gamesPage .game-tile:hover .game-tile-art { transform:scale(1.1) rotate(-3deg); color:#a6d9ef; }
     #gamesPage .game-tile.is-loading { pointer-events:none; opacity:.65; }
+    /* Shift every game-menu tile downward by 8px total without changing its layout. */
+    #gamesPage .game-tile { position:relative; top:8px; }
 
     /* One compact control dock, always outside the playable canvas at top-left. */
     .game-top-controls { direction:ltr; position:absolute; z-index:24; top:max(10px,var(--safe-top)); left:12px; display:flex; align-items:center; gap:5px; pointer-events:auto; }
@@ -1496,7 +1498,7 @@
     }
     .chess-board-frame::before { content:"";position:absolute;inset:2px;border-radius:12px;pointer-events:none;transform:translateZ(-7px) translateY(7px);background:#101917;box-shadow:0 7px 10px rgba(0,0,0,.35); }
     .chess-board-frame::after { content:"";position:absolute;inset:4px;border:1px solid rgba(225,229,211,.13);border-radius:10px;pointer-events:none;transform:translateZ(2px); }
-    .chess-board { position:relative;z-index:1;width:100%;height:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));overflow:hidden;border-radius:5px;border:1px solid rgba(12,20,19,.78);box-shadow:inset 0 2px 9px rgba(0,0,0,.28);transform-style:preserve-3d; }
+    .chess-board { position:relative;z-index:1;width:100%;height:100%;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));direction:ltr;overflow:hidden;border-radius:5px;border:1px solid rgba(12,20,19,.78);box-shadow:inset 0 2px 9px rgba(0,0,0,.28);transform-style:preserve-3d; }
     .chess-square {
       position:relative;min-width:0;min-height:0;display:grid;place-items:center;margin:0;padding:0;border:0;border-radius:0;
       appearance:none;-webkit-appearance:none;cursor:pointer;touch-action:manipulation;overflow:visible;transform-style:preserve-3d;
@@ -1520,11 +1522,40 @@
     .chess-piece.black { filter:drop-shadow(0 5px 3px rgba(0,0,0,.48)) drop-shadow(0 0 1px rgba(203,222,210,.16)); }
     .chess-piece.is-moving { will-change:transform; }
     .chess-capture-flash { position:absolute;z-index:1;inset:10%;border:2px solid rgba(238,207,142,.9);border-radius:50%;pointer-events:none;animation:chess-capture-ring .42s ease-out both; }
-    .chess-square.check-impact .chess-piece { animation:chess-check-piece .56s ease-out both; }
-    .chess-square.mate-impact { animation:chess-mate-square .62s ease-out both; }
+    .chess-square.check-impact .chess-piece { animation:chess-check-piece .68s ease-out both; }
+    .chess-square.mate-impact { animation:chess-mate-square .9s ease-out both; }
+    .chess-square.fx-land { animation:chess-land-impact .28s ease-out both; }
+    .chess-square.fx-capture { animation:chess-capture-impact .42s ease-out both; }
+    .chess-board.fx-wrong { animation:chess-board-wrong .38s ease-out both; }
+    .chess-square.fx-wrong { animation:chess-square-wrong .42s ease-out both; }
+    .chess-puzzle-score { position:relative; }
+    .chess-puzzle-score.is-penalty strong { color:#ff8d83 !important; animation:chess-score-penalty .42s ease-out both; }
+    .chess-score-loss { position:absolute;right:50%;top:-13px;transform:translateX(50%);font:900 11px Tahoma,Arial,sans-serif;color:#ff8d83;text-shadow:0 2px 8px rgba(220,65,57,.45);pointer-events:none;animation:chess-score-loss .72s ease-out both;white-space:nowrap; }
+    @keyframes chess-board-wrong { 0%,100%{transform:translateX(0);filter:none} 18%,58%{transform:translateX(-4px);filter:drop-shadow(0 0 8px rgba(225,74,66,.48))} 38%,78%{transform:translateX(4px)} }
+    @keyframes chess-square-wrong { 0%,100%{box-shadow:inset 0 0 0 0 rgba(225,67,61,0)} 28%,55%{box-shadow:inset 0 0 0 3px rgba(245,103,91,.95),inset 0 0 19px rgba(218,62,57,.55)} }
+    @keyframes chess-score-penalty { 0%,100%{transform:scale(1)} 35%{transform:scale(1.22)} }
+    @keyframes chess-score-loss { 0%{opacity:0;top:0} 18%{opacity:1} 100%{opacity:0;top:-28px} }
+    .chess-board.fx-check { animation:chess-board-check .42s ease-out both; }
+    .chess-board.fx-mate { animation:chess-board-mate .92s ease-out both; }
+    .chess-impact-ring { position:absolute;z-index:5;inset:12%;border:2px solid currentColor;border-radius:50%;pointer-events:none;opacity:0; }
+    .chess-impact-ring.land { color:rgba(238,218,168,.9); }
+    .chess-impact-ring.capture { color:rgba(245,174,111,.96);border-width:3px; }
+    .chess-impact-ring.check { color:rgba(239,106,87,.98);border-width:3px; }
+    .chess-impact-ring.mate { color:rgba(243,190,126,.98);border-width:3px; }
+    .chess-impact-ring.promotion { color:rgba(239,211,137,.98);border-width:3px; }
+    .chess-impact-ring.draw { color:rgba(187,204,173,.9); }
+    .chess-fx-particle { position:absolute;z-index:6;display:block;width:4px;height:4px;border-radius:50%;pointer-events:none;opacity:0; }
+    .chess-fx-layer { position:absolute;z-index:5;inset:0;overflow:hidden;pointer-events:none;border-radius:5px; }
+    .chess-trail-particle { position:absolute;z-index:4;display:block;width:4px;height:4px;border-radius:50%;pointer-events:none;opacity:0;filter:blur(.2px); }
+    .chess-square.fx-capture .chess-piece { animation:chess-captured-piece-hit .38s ease-out both; }
     @keyframes chess-capture-ring { 0%{opacity:0;transform:scale(.48)} 24%{opacity:.9} 100%{opacity:0;transform:scale(1.42)} }
-    @keyframes chess-check-piece { 0%,100%{filter:drop-shadow(0 5px 3px rgba(0,0,0,.4))} 24%,58%{filter:drop-shadow(0 0 8px rgba(231,106,82,.95)) drop-shadow(0 0 16px rgba(215,75,62,.55))} }
+    @keyframes chess-check-piece { 0%,100%{filter:drop-shadow(0 5px 3px rgba(0,0,0,.4));transform:translateZ(14px) rotateX(-28deg) translateY(-4px)} 22%,58%{filter:drop-shadow(0 0 8px rgba(231,106,82,.95)) drop-shadow(0 0 16px rgba(215,75,62,.55));transform:translateZ(18px) rotateX(-28deg) translateY(-7px) scale(1.045)} }
     @keyframes chess-mate-square { 0%,100%{box-shadow:inset 0 0 0 999px rgba(188,58,50,.12)} 45%{box-shadow:inset 0 0 0 999px rgba(214,74,63,.56)} }
+    @keyframes chess-land-impact { 0%,100%{box-shadow:inset 0 0 0 0 rgba(245,222,167,0)} 38%{box-shadow:inset 0 0 0 3px rgba(245,222,167,.52),inset 0 0 15px rgba(245,222,167,.28)} }
+    @keyframes chess-capture-impact { 0%,100%{box-shadow:inset 0 0 0 0 rgba(229,128,96,0)} 35%{box-shadow:inset 0 0 0 3px rgba(229,128,96,.86),inset 0 0 18px rgba(229,128,96,.38)} }
+    @keyframes chess-captured-piece-hit { 0%,100%{filter:drop-shadow(0 5px 3px rgba(0,0,0,.35))} 30%{filter:drop-shadow(0 0 12px rgba(247,181,123,.85))} }
+    @keyframes chess-board-check { 0%,100%{transform:translateX(0)} 24%{transform:translateX(-1.5px)} 48%{transform:translateX(1.5px)} 72%{transform:translateX(-.7px)} }
+    @keyframes chess-board-mate { 0%,100%{filter:none;box-shadow:inset 0 2px 9px rgba(0,0,0,.28)} 24%,58%{filter:brightness(1.12);box-shadow:inset 0 0 22px rgba(217,82,70,.46),0 0 18px rgba(220,88,72,.25)} }
     .chess-captured-piece { width:17px !important;height:20px !important;flex:0 0 17px;transform:none !important;object-position:center; }
     .chess-square.is-legal::after { content:"";position:absolute;z-index:1;width:22%;height:22%;border-radius:50%;background:rgba(30,75,63,.58);box-shadow:0 1px 2px rgba(0,0,0,.22);pointer-events:none; }
     .chess-square.is-capture::after { content:"";position:absolute;z-index:1;inset:7%;border-radius:50%;border:3px solid rgba(127,53,43,.62);background:transparent;box-shadow:inset 0 0 0 2px rgba(245,219,176,.25);pointer-events:none; }
@@ -1534,6 +1565,14 @@
     .chess-square.light .chess-coordinate { color:#4c554d; }.chess-square.dark .chess-coordinate { color:#e1e2cf; }
     .chess-board.is-locked .chess-square { cursor:default; }
     .chess-footer { width:min(90vw,620px);flex:0 0 auto;min-height:43px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px; }
+    .chess-puzzle-hud { width:min(90vw,620px);min-height:35px;flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:5px 10px;border:1px solid rgba(203,221,205,.15);border-radius:10px;background:linear-gradient(110deg,rgba(47,62,55,.88),rgba(31,43,38,.93));box-shadow:0 5px 14px rgba(0,0,0,.16);direction:rtl; }
+    .chess-puzzle-hud[hidden] { display:none !important; }
+    .chess-puzzle-stage-copy { min-width:0;display:flex;flex:1;flex-direction:column;gap:2px; }
+    .chess-puzzle-stage-copy strong { color:#eff0e8;font:800 9px Tahoma,Arial,sans-serif; }
+    .chess-puzzle-stage-copy small,.chess-puzzle-score small,.chess-puzzle-best small { color:#aabbb0;font:8px Tahoma,Arial,sans-serif; }
+    .chess-puzzle-score,.chess-puzzle-best { min-width:43px;display:flex;flex-direction:column;gap:1px;text-align:center; }
+    .chess-puzzle-score strong { color:#e6d4a0;font:800 13px Arial,Tahoma,sans-serif;font-variant-numeric:tabular-nums; }
+    .chess-puzzle-best strong { color:#d6e3d7;font:800 11px Arial,Tahoma,sans-serif;font-variant-numeric:tabular-nums; }
     .chess-status-line { width:100%;text-align:center;color:#d9e0d9;font:700 10px/1.5 Tahoma,Arial,sans-serif;min-height:16px;text-shadow:0 1px 3px rgba(0,0,0,.5); }
     .chess-move-history { display:flex;align-items:center;justify-content:center;gap:7px;max-width:100%;overflow:hidden;color:#aab8b0;font:9px Tahoma,Arial,sans-serif;direction:rtl; }
     .chess-move-history span { padding:3px 6px;border-radius:6px;background:rgba(8,15,14,.26);white-space:nowrap; }
@@ -1542,6 +1581,11 @@
     .chess-modal { position:absolute;z-index:60;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,15,14,.70);backdrop-filter:blur(8px); }
     .chess-modal[hidden] { display:none !important; }
     .chess-modal-card { width:min(90vw,340px);padding:22px 18px 18px;text-align:center;border-radius:16px;border:1px solid rgba(210,226,211,.17);background:linear-gradient(150deg,#39413e,#252d2b);box-shadow:0 18px 50px rgba(0,0,0,.44);color:#f2f1e9; }
+    .chess-result-modal.chess-puzzle-death { background:radial-gradient(ellipse at center,rgba(92,18,24,.74),rgba(8,10,13,.91) 72%); }
+    .chess-puzzle-death .chess-modal-card { border-color:rgba(191,62,70,.48);background:linear-gradient(155deg,#38292d,#191d21 72%);box-shadow:0 20px 70px rgba(0,0,0,.62),0 0 34px rgba(145,30,39,.16); }
+    .chess-puzzle-death .chess-modal-kicker { color:#df777b;letter-spacing:3px; }
+    .chess-puzzle-death .chess-modal-card h2 { color:#f0b8b8;text-shadow:0 2px 16px rgba(180,35,45,.28); }
+    .chess-puzzle-death .chess-primary-button { border-color:#d17b7d;background:linear-gradient(135deg,#d48a8a,#9e4b54);color:#fff4f1; }
     .chess-modal-card h2 { margin:3px 0 7px;font:800 17px Tahoma,Arial,sans-serif; }
     .chess-modal-card p { margin:0 0 17px;color:#c0cbc2;font:10px/1.8 Tahoma,Arial,sans-serif; }
     .chess-modal-kicker { color:#b8cdbd;font:800 8px Arial,sans-serif;letter-spacing:2px; }
@@ -1554,6 +1598,9 @@
     #gamePage.chess-selecting #gameRestartButton { opacity:0;pointer-events:none;transform:translateY(-4px); }
     .chess-difficulty-screen { position:absolute;z-index:55;inset:0;display:flex;align-items:center;justify-content:center;overflow-y:auto;overscroll-behavior:contain;padding:58px 18px max(18px,var(--safe-bottom));background:radial-gradient(ellipse at 50% 28%,rgba(117,151,132,.24),transparent 45%),radial-gradient(ellipse at 50% 100%,rgba(116,140,113,.12),transparent 55%),linear-gradient(155deg,rgba(16,24,22,.97),rgba(25,34,31,.985) 48%,rgba(13,20,19,.99));backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px); }
     .chess-difficulty-screen[hidden] { display:none !important; }
+    .chess-mode-screen .chess-difficulty-option { min-height:76px; }
+    .chess-mode-screen .chess-difficulty-piece { color:#e8e8dc;font:36px Georgia,serif; }
+    .chess-mode-arrow { color:#c5d1c2;font:28px/1 Arial,sans-serif;opacity:.8; }
     .chess-difficulty-screen::before { content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:linear-gradient(90deg,transparent 49.7%,rgba(222,230,211,.18) 50%,transparent 50.3%),linear-gradient(0deg,transparent 49.7%,rgba(222,230,211,.12) 50%,transparent 50.3%);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 78%); }
     .chess-difficulty-content { position:relative;width:min(100%,390px);display:flex;flex-direction:column;align-items:stretch;gap:0;margin:auto; }
     .chess-difficulty-heading { text-align:center;margin:0 0 19px;animation:chess-picker-heading .6s cubic-bezier(.18,.8,.22,1) both; }
@@ -1567,7 +1614,7 @@
     .chess-difficulty-option:nth-child(1){animation-delay:.08s}.chess-difficulty-option:nth-child(2){animation-delay:.17s}.chess-difficulty-option:nth-child(3){animation-delay:.26s}
     .chess-difficulty-option::before { content:"";position:absolute;inset:0;pointer-events:none;opacity:.58;background:linear-gradient(115deg,transparent 0 34%,rgba(255,255,255,.045) 50%,transparent 70%);transform:translateX(-110%);transition:transform .55s ease; }
     .chess-difficulty-option::after { content:"";position:absolute;inset-inline-start:0;top:14px;bottom:14px;width:2px;border-radius:2px;background:linear-gradient(180deg,transparent,#b9cbb5,transparent);opacity:.42; }
-    .chess-difficulty-option:hover,.chess-difficulty-option:focus-visible { outline:none;border-color:rgba(196,218,194,.46);background:linear-gradient(115deg,rgba(77,96,84,.96),rgba(42,57,49,.98) 55%,rgba(31,44,38,.99));box-shadow:0 12px 27px rgba(0,0,0,.27),0 0 0 1px rgba(177,207,180,.08),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(-2px) rotateX(0); }
+                .chess-difficulty-option:hover,.chess-difficulty-option:focus-visible { outline:none;border-color:rgba(196,218,194,.46);background:linear-gradient(115deg,rgba(77,96,84,.96),rgba(42,57,49,.98) 55%,rgba(31,44,38,.99));box-shadow:0 12px 27px rgba(0,0,0,.27),0 0 0 1px rgba(177,207,180,.08),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(-2px) rotateX(0); }
     .chess-difficulty-option:hover::before,.chess-difficulty-option:focus-visible::before { transform:translateX(110%); }
     .chess-difficulty-option:active { transform:translateY(1px) scale(.988); }
     .chess-difficulty-piece { width:49px;height:55px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(145deg,rgba(206,220,201,.16),rgba(135,161,144,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.10); }
@@ -1637,11 +1684,14 @@
       .chess-player-identity strong { font-size:10px; }.chess-player-identity small { font-size:7px; }
       .chess-player-state { font-size:7px;padding:4px 6px; }
       .chess-footer { width:94vw;gap:4px;min-height:37px; }
+      .chess-puzzle-hud { width:94vw;min-height:32px;padding:4px 8px; }
       .chess-status-line { font-size:9px; }
       .chess-piece { width:96%;height:98%; }
     }
+    #gamePage.chess-puzzle-mode .chess-perspective { width:min(88vw,620px,calc((100dvh - 205px) / .95)); }
     @media(max-height:650px) {
       .chess-game-shell { padding-top:calc(max(45px,var(--safe-top) + 40px));padding-bottom:max(6px,var(--safe-bottom));gap:0; }
+      #gamePage.chess-puzzle-mode .chess-perspective { width:min(76vw,calc((100dvh - 195px) / .95),510px); }
       .chess-player-row { min-height:34px; }
       .chess-player-avatar { width:23px;height:23px;flex-basis:23px;font-size:21px; }
       .chess-perspective { width:min(76vw,calc((100dvh - 137px) / .95),510px);aspect-ratio:1; }
@@ -1650,7 +1700,8 @@
     }
     @media(prefers-reduced-motion:reduce) {
       .chess-player-row,.chess-piece { transition:none !important; }
-      .chess-capture-flash,.chess-square.check-impact .chess-piece,.chess-square.mate-impact { animation:none !important; }
+      .chess-capture-flash,.chess-square.check-impact .chess-piece,.chess-square.mate-impact,.chess-square.fx-land,.chess-square.fx-capture,.chess-board.fx-check,.chess-board.fx-mate { animation:none !important; }
+      .chess-fx-particle,.chess-trail-particle,.chess-impact-ring { display:none !important; }
     }
 
   </style>
@@ -1850,14 +1901,42 @@
           </div>
         </div>
         <section class="chess-game-shell" id="chessGameShell" aria-label="بازی شطرنج با بات">
+          <div class="chess-difficulty-screen chess-mode-screen" id="chessModeScreen" hidden>
+            <div class="chess-difficulty-content">
+              <header class="chess-difficulty-heading">
+                <span class="chess-difficulty-kicker">CHESS · GAME MODES</span>
+                <h2>حالت بازی را انتخاب کن</h2>
+                <p>اول سبک شطرنج را انتخاب کن؛ درجهٔ سختی در مرحلهٔ بعد نمایش داده می‌شود.</p>
+              </header>
+              <div class="chess-difficulty-stack" role="group" aria-label="حالت‌های شطرنج">
+                <button class="chess-difficulty-option" type="button" data-chess-mode="classic">
+                  <span class="chess-difficulty-piece" aria-hidden="true">♔</span>
+                  <span class="chess-difficulty-copy"><small>CLASSIC · VS BOT</small><strong>شطرنج کلاسیک</strong><em>بازی استاندارد با حریف هوشمند</em></span><span class="chess-mode-arrow">‹</span>
+                </button>
+                <button class="chess-difficulty-option" type="button" data-chess-mode="puzzle">
+                  <span class="chess-difficulty-piece" aria-hidden="true">♕</span>
+                  <span class="chess-difficulty-copy"><small>PUZZLE · 15 STAGES</small><strong>پازل شطرنج</strong><em id="chessPuzzleEntryProgress">۱۵ مرحلهٔ پی‌درپی · شروع با ۱۰۰ امتیاز</em></span><span class="chess-mode-arrow">‹</span>
+                </button>
+                <button class="chess-difficulty-option" type="button" data-chess-mode="king-hill">
+                  <span class="chess-difficulty-piece" aria-hidden="true">♜</span>
+                  <span class="chess-difficulty-copy"><small>KING OF THE HILL</small><strong>شاه تپه</strong><em>هدف: رساندن شاه به مرکز صفحه</em></span><span class="chess-mode-arrow">‹</span>
+                </button>
+                <button class="chess-difficulty-option" type="button" data-chess-mode="three-check">
+                  <span class="chess-difficulty-piece" aria-hidden="true">♚</span>
+                  <span class="chess-difficulty-copy"><small>THREE-CHECK</small><strong>سه‌کیش</strong><em>هدف: سه بار کیش دادن به شاه حریف</em></span><span class="chess-mode-arrow">‹</span>
+                </button>
+              </div>
+              <p class="chess-difficulty-footer">در تمام حالت‌ها تو با مهره‌های سفید بازی می‌کنی.</p>
+            </div>
+          </div>
           <div class="chess-difficulty-screen" id="chessDifficultyScreen" hidden>
             <div class="chess-difficulty-content">
               <header class="chess-difficulty-heading">
-                <span class="chess-difficulty-kicker">CHESS · SELECT YOUR LEVEL</span>
-                <h2>حریفت رو انتخاب کن</h2>
-                <p>سه سطح متفاوت؛ یک صفحه، یک رقابت تازه.</p>
+                <span class="chess-difficulty-kicker">CHESS · CHOOSE YOUR GAME</span>
+                <h2>درجهٔ سختی را انتخاب کن</h2>
+                <p>قدرت حریف را برای این بازی مشخص کن.</p>
               </header>
-              <div class="chess-difficulty-stack" role="group" aria-label="انتخاب درجه سختی شطرنج">
+              <div class="chess-difficulty-stack" role="group" aria-label="انتخاب سبک بازی شطرنج">
                 <button class="chess-difficulty-option" type="button" data-chess-difficulty="easy" aria-label="شروع شطرنج در سطح مبتدی">
                   <span class="chess-difficulty-piece" aria-hidden="true"><img src="https://cdn.jsdelivr.net/gh/LexLuengas/chessnut-pieces@master/wP.svg" data-fallback="https://raw.githubusercontent.com/LexLuengas/chessnut-pieces/master/wP.svg" alt="" draggable="false"></span>
                   <span class="chess-difficulty-copy"><small>LEVEL 01 · WARM UP</small><strong>مبتدی</strong><em>برای شروع؛ بات فرصت‌های بیشتری می‌دهد.</em></span>
@@ -1874,7 +1953,7 @@
                   <span class="chess-difficulty-meter" aria-hidden="true"><i></i><i></i><i></i></span>
                 </button>
               </div>
-              <p class="chess-difficulty-footer">تو با <span>مهره‌های سفید</span> بازی می‌کنی · بات با مهره‌های سیاه</p>
+              <p class="chess-difficulty-footer">در شطرنج کلاسیک تو سفید هستی و بات با سیاه بازی می‌کند.</p>
             </div>
           </div>
           <div class="chess-player-row chess-player-bot" id="chessBotPlayer">
@@ -1884,6 +1963,11 @@
             <span class="chess-player-state" id="chessBotState">حریف</span>
           </div>
 
+          <div class="chess-puzzle-hud" id="chessPuzzleHud" hidden>
+            <div class="chess-puzzle-stage-copy"><strong id="chessPuzzleStageLabel">مرحله ۱ از ۱۵</strong><small id="chessPuzzleStageType">مات در یک حرکت</small></div>
+            <div class="chess-puzzle-score"><small>امتیاز</small><strong id="chessPuzzleScore">۱۰۰</strong></div>
+            <div class="chess-puzzle-best"><small>بهترین</small><strong id="chessPuzzleBest">—</strong></div>
+          </div>
           <div class="chess-board-stage">
             <div class="chess-perspective">
               <div class="chess-board-frame">
@@ -1929,6 +2013,7 @@
               <p id="chessResultMessage"></p>
               <div class="chess-result-actions">
                 <button class="chess-primary-button" id="chessRestartResultButton" type="button">بازی دوباره</button>
+                <button class="chess-primary-button" id="chessNextPuzzleButton" type="button" hidden>مرحلهٔ بعد</button>
                 <button class="chess-secondary-button" id="chessBackResultButton" type="button">بازگشت به بازی‌ها</button>
               </div>
             </div>
@@ -2771,7 +2856,7 @@
   };
   const ge = selector => document.querySelector(map[selector] || selector);
   const choose = list => list[Math.floor(Math.random()*list.length)];
-  const g = {page:'games',playerName:'',running:false,raf:0,lastTime:0,gameTime:0,snakes:[],foods:[],effects:[],w:0,h:0,dpr:1,ctx:null,world:2240,maxFood:220,aim:null,joystick:false,joystickPid:null,toastTimer:0,flashUntil:0,shakeUntil:0,botCount:5,needsInit:true,paused:false};
+  const g = {page:'games',playerName:'',running:false,raf:0,lastTime:0,lastRenderAt:0,lastMiniMapAt:0,gameTime:0,snakes:[],foods:[],effects:[],w:0,h:0,dpr:1,ctx:null,minimapCtx:null,lastHudScore:null,lastHudAlive:null,world:2240,maxFood:220,aim:null,joystick:false,joystickPid:null,toastTimer:0,flashUntil:0,shakeUntil:0,botCount:5,needsInit:true,paused:false};
 let WORLD=2100;
 const SEG=6.2,MAX_FOOD=220,BOT_NAMES=['RavenBot','Sibil','Pixel','Ninja','Mori'];
 const BOT_COLORS=['#e5bd75','#7ec8dc','#d39ae6','#ef9c9c','#b6c4ee'];
@@ -2828,9 +2913,9 @@ function hitCheck(s,now){
   for(let i=10;i<s.segments.length;i+=2){if(dist2(s,s.segments[i])<11.5*11.5){killSnake(s,null,now);return;}}
   for(const other of g.snakes){if(other===s||!other.alive)continue;for(let i=5;i<other.segments.length;i+=2){if(dist2(s,other.segments[i])<12.5*12.5){killSnake(s,other,now);return;}}}
 }
-function updateHud(){const p=g.snakes.find(s=>s.isPlayer);if(!p)return;ge('#scoreValue').textContent=String(p.score);ge('#onlineValue').textContent=String(g.snakes.length);const top=ge('#gameTopScore');if(top)top.textContent=String(p.score);const meta=ge('#gameTopMeta');if(meta)meta.textContent='مارها '+g.snakes.filter(s=>s.alive).length;}
+function updateHud(){const p=g.snakes.find(s=>s.isPlayer);if(!p)return;const alive=g.snakes.reduce((n,s)=>n+(s.alive?1:0),0);if(g.lastHudScore!==p.score){g.lastHudScore=p.score;ge('#scoreValue').textContent=String(p.score);const top=ge('#gameTopScore');if(top)top.textContent=String(p.score);}if(g.lastHudAlive!==alive){g.lastHudAlive=alive;ge('#onlineValue').textContent=String(g.snakes.length);const meta=ge('#gameTopMeta');if(meta)meta.textContent='مارها '+alive;}}
 function gameToast(msg){const el=ge('#gameToast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
-function resizeCanvas(){const c=ge('#gameCanvas');const r=c.getBoundingClientRect();g.dpr=Math.min(devicePixelRatio||1,2);g.w=r.width;g.h=r.height;c.width=Math.max(1,Math.floor(r.width*g.dpr));c.height=Math.max(1,Math.floor(r.height*g.dpr));g.ctx=c.getContext('2d');g.ctx.setTransform(g.dpr,0,0,g.dpr,0,0)}
+function resizeCanvas(){const c=ge('#gameCanvas');const r=c.getBoundingClientRect();g.dpr=Math.min(devicePixelRatio||1,2);g.w=r.width;g.h=r.height;c.width=Math.max(1,Math.floor(r.width*g.dpr));c.height=Math.max(1,Math.floor(r.height*g.dpr));g.ctx=c.getContext('2d');g.ctx.setTransform(g.dpr,0,0,g.dpr,0,0);g.minimapCtx=null}
 function screenXY(x,y,camera){return{x:g.w/2+delta(x,camera.x)*camera.zoom,y:g.h/2+delta(y,camera.y)*camera.zoom}}
 function drawGrid(camera){const c=g.ctx,z=camera.zoom,step=90*z,ox=g.w/2-((camera.x%90)*z%step),oy=g.h/2-((camera.y%90)*z%step);c.save();c.strokeStyle='rgba(255,255,255,.055)';c.lineWidth=1;for(let x=ox;x<g.w;x+=step){c.beginPath();c.moveTo(x,0);c.lineTo(x,g.h);c.stroke()}for(let y=oy;y<g.h;y+=step){c.beginPath();c.moveTo(0,y);c.lineTo(g.w,y);c.stroke()}c.restore()}
 function drawFood(camera,now){const c=g.ctx;for(const f of g.foods){const p=screenXY(f.x,f.y,camera);if(p.x< -20||p.y< -20||p.x>g.w+20||p.y>g.h+20)continue;const pulse=f.drop?1+Math.sin(now*.006+f.dropIndex*.5)*.10:1,r=Math.max(2.1,f.r*camera.zoom*pulse);c.save();c.globalAlpha=f.drop?.92:1;c.beginPath();c.fillStyle=f.color;c.shadowColor=f.color;c.shadowBlur=f.drop?8:11;c.arc(p.x,p.y,r,0,Math.PI*2);c.fill();c.shadowBlur=0;c.beginPath();c.fillStyle='rgba(255,255,255,.48)';c.arc(p.x-r*.25,p.y-r*.27,Math.max(1,r*.24),0,Math.PI*2);c.fill();c.restore();}}
@@ -2854,16 +2939,17 @@ function drawSnake(s,camera,now){
   c.restore();
 }
 function drawEffects(camera,dt){const c=g.ctx;for(let i=g.effects.length-1;i>=0;i--){const e=g.effects[i];e.age+=dt;const t=e.age/e.duration;if(t>=1){g.effects.splice(i,1);continue;}const p=screenXY(e.x,e.y,camera);c.save();c.globalAlpha=1-t;if(e.kind==='ring'){c.beginPath();c.arc(p.x,p.y,(8+t*62)*camera.zoom,0,Math.PI*2);c.strokeStyle=e.color;c.lineWidth=Math.max(1,3*(1-t));c.shadowColor=e.color;c.shadowBlur=14;c.stroke();}else{e.x=wrap(e.x+e.vx*dt);e.y=wrap(e.y+e.vy*dt);e.vx*=Math.pow(.08,dt);e.vy*=Math.pow(.08,dt);c.beginPath();c.arc(p.x,p.y,Math.max(.7,e.r*(1-t)*camera.zoom),0,Math.PI*2);c.fillStyle=e.color;c.shadowColor=e.color;c.shadowBlur=8;c.fill();}c.restore();}}
-function drawMiniMap(){const el=ge('#gameMiniMap');if(!el)return;const c=el.getContext('2d'),w=el.width,h=el.height,pad=8;c.clearRect(0,0,w,h);c.fillStyle='#272727';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1;c.strokeRect(.5,.5,w-1,h-1);c.strokeStyle='rgba(255,255,255,.055)';for(let i=1;i<4;i++){c.beginPath();c.moveTo(pad+(w-2*pad)*i/4,pad);c.lineTo(pad+(w-2*pad)*i/4,h-pad);c.stroke();c.beginPath();c.moveTo(pad,pad+(h-2*pad)*i/4);c.lineTo(w-pad,pad+(h-2*pad)*i/4);c.stroke();}for(const sn of g.snakes){if(!sn.alive)continue;const x=pad+sn.x/WORLD*(w-2*pad),y=pad+sn.y/WORLD*(h-2*pad);c.beginPath();c.fillStyle=sn.isPlayer?'#f7fff8':sn.color;c.shadowColor=sn.color;c.shadowBlur=sn.isPlayer?12:5;c.arc(x,y,sn.isPlayer?6:4,0,Math.PI*2);c.fill();if(sn.isPlayer){c.beginPath();c.strokeStyle='#a8efbd';c.lineWidth=2;c.arc(x,y,9,0,Math.PI*2);c.stroke();}}}
+function drawMiniMap(){const el=ge('#gameMiniMap');if(!el)return;const c=g.minimapCtx||(g.minimapCtx=el.getContext('2d')),w=el.width,h=el.height,pad=8;c.clearRect(0,0,w,h);c.fillStyle='#272727';c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1;c.strokeRect(.5,.5,w-1,h-1);c.strokeStyle='rgba(255,255,255,.055)';for(let i=1;i<4;i++){c.beginPath();c.moveTo(pad+(w-2*pad)*i/4,pad);c.lineTo(pad+(w-2*pad)*i/4,h-pad);c.stroke();c.beginPath();c.moveTo(pad,pad+(h-2*pad)*i/4);c.lineTo(w-pad,pad+(h-2*pad)*i/4);c.stroke();}for(const sn of g.snakes){if(!sn.alive)continue;const x=pad+sn.x/WORLD*(w-2*pad),y=pad+sn.y/WORLD*(h-2*pad);c.beginPath();c.fillStyle=sn.isPlayer?'#f7fff8':sn.color;c.shadowColor=sn.color;c.shadowBlur=sn.isPlayer?12:5;c.arc(x,y,sn.isPlayer?6:4,0,Math.PI*2);c.fill();if(sn.isPlayer){c.beginPath();c.strokeStyle='#a8efbd';c.lineWidth=2;c.arc(x,y,9,0,Math.PI*2);c.stroke();}}}
 function render(){
-  if(!g.running)return;const c=g.ctx,realNow=performance.now(),dt=Math.min(.045,(realNow-g.lastTime)/1000||.016);g.lastTime=realNow;if(!g.paused)g.gameTime+=dt*1000;const now=g.gameTime;
+  if(!g.running)return;if(document.hidden){g.raf=0;return;}const c=g.ctx,realNow=performance.now();if(g.lastRenderAt&&realNow-g.lastRenderAt<16.1){g.raf=requestAnimationFrame(render);return;}const dt=Math.min(.045,(realNow-g.lastTime)/1000||.016);g.lastTime=realNow;g.lastRenderAt=realNow;if(!g.paused)g.gameTime+=dt*1000;const now=g.gameTime;
   if(!g.paused){g.snakes.forEach(s=>updateSnake(s,dt,now));g.snakes.forEach(s=>hitCheck(s,now));g.foods.forEach(f=>{if(f.drop&&Number.isFinite(f.life))f.life-=dt;});g.foods=g.foods.filter(f=>!f.drop||f.life>0);if(g.foods.length<g.maxFood)spawnFood(Math.min(2,g.maxFood-g.foods.length));}
-  const player=g.snakes.find(s=>s.isPlayer);if(player){const zoom=Math.max(.78,1-Math.max(0,player.length-30)*.0035),shake=now<g.shakeUntil?rand(-3.2,3.2):0,camera={x:player.x,y:player.y,zoom,shake};c.save();c.translate(shake,shake*.6);c.fillStyle='#303030';c.fillRect(-6,-6,g.w+12,g.h+12);drawGrid(camera);drawFood(camera,now);g.snakes.filter(s=>!s.isPlayer).forEach(s=>drawSnake(s,camera,now));drawSnake(player,camera,now);drawEffects(camera,g.paused?0:dt);if(now<g.flashUntil){c.fillStyle=`rgba(160,28,35,${.16*(1-(g.flashUntil-now)/640)})`;c.fillRect(0,0,g.w,g.h);}c.restore();drawMiniMap();updateHud();}
+  const player=g.snakes.find(s=>s.isPlayer);if(player){const zoom=Math.max(.78,1-Math.max(0,player.length-30)*.0035),shake=now<g.shakeUntil?rand(-3.2,3.2):0,camera={x:player.x,y:player.y,zoom,shake};c.save();c.translate(shake,shake*.6);c.fillStyle='#303030';c.fillRect(-6,-6,g.w+12,g.h+12);drawGrid(camera);drawFood(camera,now);g.snakes.filter(s=>!s.isPlayer).forEach(s=>drawSnake(s,camera,now));drawSnake(player,camera,now);drawEffects(camera,g.paused?0:dt);if(now<g.flashUntil){c.fillStyle=`rgba(160,28,35,${.16*(1-(g.flashUntil-now)/640)})`;c.fillRect(0,0,g.w,g.h);}c.restore();if(realNow-g.lastMiniMapAt>=50){drawMiniMap();g.lastMiniMapAt=realNow;}updateHud();}
   if(g.paused){c.save();c.fillStyle='rgba(10,14,16,.46)';c.fillRect(0,0,g.w,g.h);c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='800 22px Tahoma,Arial';c.fillText('مکث',g.w/2,g.h/2);c.fillStyle='rgba(255,255,255,.72)';c.font='11px Tahoma,Arial';c.fillText('برای ادامه، دکمهٔ پخش را بزن',g.w/2,g.h/2+29);c.restore();}
   g.raf=requestAnimationFrame(render);
 }
-function startGame(){if(g.running)return;if(g.needsInit){initWorld();g.needsInit=false;}g.paused=false;resizeCanvas();g.running=true;g.page='game';g.lastTime=performance.now();g.gameTime=g.lastTime;ge('#gameHint').textContent=matchMedia('(pointer:coarse)').matches?'جوی‌استیک را حرکت بده تا مسیر مار عوض شود':'موس را حرکت بده یا از کلیدهای جهت استفاده کن';g.raf=requestAnimationFrame(render)}
+function startGame(){if(g.running)return;if(g.needsInit){initWorld();g.needsInit=false;}g.paused=false;resizeCanvas();g.running=true;g.page='game';g.lastTime=performance.now();g.lastRenderAt=0;g.lastMiniMapAt=0;g.gameTime=g.lastTime;g.lastHudScore=null;g.lastHudAlive=null;ge('#gameHint').textContent=matchMedia('(pointer:coarse)').matches?'جوی‌استیک را حرکت بده تا مسیر مار عوض شود':'موس را حرکت بده یا از کلیدهای جهت استفاده کن';if(!document.hidden)g.raf=requestAnimationFrame(render)}
 function stopGame(){g.running=false;cancelAnimationFrame(g.raf);g.raf=0;g.aim=null;g.needsInit=true;g.page='games';}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(g.raf)cancelAnimationFrame(g.raf);g.raf=0;}else if(g.running&&!g.raf){g.lastTime=performance.now();g.lastRenderAt=0;g.raf=requestAnimationFrame(render);}});
 
 
 function botThink(s,dt,now){
@@ -2987,7 +3073,8 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     game: '', running: false, raf: 0, last: 0, w: 0, h: 0, dpr: 1,
     abort: null, paused: false, over: false, score: 0, best: 0,
     difficulty: 'normal', data: null, pointerX: null, pointerY: null,
-    swipeStart: null, repeatTimer: 0, repeatAction: null, time: 0
+    swipeStart: null, repeatTimer: 0, repeatAction: null, time: 0,
+    accumulator: 0, lastRenderAt: 0, backgroundCache: null
   };
   const COLORS = {
     bg: '#242424', panel: '#303030', panel2: '#383838', line: 'rgba(255,255,255,.10)',
@@ -3100,6 +3187,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
         osc.connect(gain);gain.connect(gameAudioContext.destination);osc.start(at);osc.stop(at+duration+.015);
         osc.onended=()=>{try{osc.disconnect();gain.disconnect();}catch(_){}};
       };
+      if(meta.wrong){tone(235,112,.19,'triangle',.052);tone(168,92,.16,'sawtooth',.018,.055);return;}
       const profiles={
         p:[[275,185,.068,'triangle',.027]],
         n:[[560,360,.085,'square',.014],[760,510,.075,'triangle',.014,.045]],
@@ -3150,6 +3238,15 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     const topMeta=document.getElementById('gameTopMeta'); if(topMeta) topMeta.textContent=meta;
   }
   function pongPlayBottom(){return Math.max(260,model.h-126);}
+  function rebuildBackgroundCache(){
+    const width=Math.max(1,Math.round(model.w*model.dpr)),height=Math.max(1,Math.round(model.h*model.dpr));
+    const cache=document.createElement('canvas');cache.width=width;cache.height=height;
+    const c=cache.getContext('2d');c.setTransform(model.dpr,0,0,model.dpr,0,0);
+    c.fillStyle=COLORS.bg;c.fillRect(0,0,model.w,model.h);
+    const gradient=c.createRadialGradient(model.w*.5,model.h*.45,10,model.w*.5,model.h*.45,Math.max(model.w,model.h)*.72);
+    gradient.addColorStop(0,'rgba(255,255,255,.035)');gradient.addColorStop(1,'rgba(0,0,0,.14)');
+    c.fillStyle=gradient;c.fillRect(0,0,model.w,model.h);model.backgroundCache=cache;
+  }
   function resize() {
     const rect = page.getBoundingClientRect();
     model.w = Math.max(1, rect.width);
@@ -3158,6 +3255,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     canvas.width = Math.round(model.w * model.dpr);
     canvas.height = Math.round(model.h * model.dpr);
     ctx.setTransform(model.dpr, 0, 0, model.dpr, 0, 0);
+    rebuildBackgroundCache();
     if (model.game === 'breakout' && model.data) {
       const b = model.data;
       b.paddleY = model.h - 62;
@@ -3183,13 +3281,8 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     }
   }
   function drawBackground() {
-    ctx.fillStyle = COLORS.bg;
-    ctx.fillRect(0,0,model.w,model.h);
-    const gradient = ctx.createRadialGradient(model.w*.5, model.h*.45, 10, model.w*.5, model.h*.45, Math.max(model.w,model.h)*.72);
-    gradient.addColorStop(0,'rgba(255,255,255,.035)');
-    gradient.addColorStop(1,'rgba(0,0,0,.14)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0,0,model.w,model.h);
+    if(model.backgroundCache)ctx.drawImage(model.backgroundCache,0,0,model.backgroundCache.width,model.backgroundCache.height,0,0,model.w,model.h);
+    else{ctx.fillStyle=COLORS.bg;ctx.fillRect(0,0,model.w,model.h);}
   }
   function roundRect(c,x,y,w,h,r) {
     const rr = Math.min(r,w/2,h/2);
@@ -3277,8 +3370,8 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     $('arcadeTouchControls').addEventListener('pointercancel',onControlUp,{signal});
     $('arcadeTouchControls').addEventListener('lostpointercapture',onControlUp,{signal});
     $('arcadeTouchControls').addEventListener('click',onControlClick,{signal});
-    model.running=true; model.last=performance.now();
-    model.raf=requestAnimationFrame(loop);
+    model.running=true; model.last=performance.now();model.lastRenderAt=0;model.accumulator=0;
+    if(!document.hidden)model.raf=requestAnimationFrame(loop);
   }
   function stop() {
     stopGameMusic();model.running=false;
@@ -3296,12 +3389,24 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   function restart() { if(model.game) start(model.game); }
   function loop(now) {
     if(!model.running)return;
-    const dt=Math.min(.04,Math.max(.001,(now-model.last)/1000));
-    model.last=now;
-    if(!model.paused&&!model.over){model.time+=dt*1000;update(dt,model.time);}
+    if(document.hidden){model.raf=0;return;}
+    // Cap rendering at 60 Hz on high-refresh phones while keeping physics on a
+    // stable 60 Hz accumulator. This avoids redundant GPU work without lowering effects.
+    if(model.lastRenderAt&&now-model.lastRenderAt<16.1){model.raf=requestAnimationFrame(loop);return;}
+    const elapsed=Math.min(.08,Math.max(.001,(now-model.last)/1000));
+    model.last=now;model.lastRenderAt=now;
+    if(!model.paused&&!model.over){
+      model.accumulator=Math.min(.08,model.accumulator+elapsed);
+      let steps=0;const fixed=1/60;
+      while(model.accumulator>=fixed&&steps<4){model.time+=fixed*1000;update(fixed,model.time);model.accumulator-=fixed;steps++;}
+    }else model.accumulator=0;
     draw();
     model.raf=requestAnimationFrame(loop);
   }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(model.raf)cancelAnimationFrame(model.raf);model.raf=0;}
+    else if(model.running&&!model.raf){model.last=performance.now();model.lastRenderAt=0;model.accumulator=0;model.raf=requestAnimationFrame(loop);}
+  });
   function update(dt,now) {
     if(model.game==='2048') { updateArcadeEffects(model.data,dt); }
     else if(model.game==='breakout') updateBreakout(dt,now);
@@ -3603,7 +3708,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
 
   function spawnArcadeParticles(d,x,y,color,count=10,speed=150){if(!d.particles)d.particles=[];for(let i=0;i<count;i++){const a=Math.random()*Math.PI*2,v=rand(speed*.25,speed),life=rand(.22,.62);d.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life,maxLife:life,r:rand(1.2,3.1),color});}if(d.particles.length>180)d.particles.splice(0,d.particles.length-180);}
   function addArcadeRing(d,x,y,color,radius=8){if(!d.rings)d.rings=[];d.rings.push({x,y,color,radius,age:0,duration:.34});}
-  function updateArcadeEffects(d,dt){if(!d)return;for(let i=(d.particles||[]).length-1;i>=0;i--){const p=d.particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.pow(.16,dt);p.vy*=Math.pow(.16,dt);if(p.life<=0)d.particles.splice(i,1);}for(let i=(d.rings||[]).length-1;i>=0;i--){const r=d.rings[i];r.age+=dt;if(r.age>=r.duration)d.rings.splice(i,1);}}
+  function updateArcadeEffects(d,dt){if(!d)return;const damping=Math.exp(-1.83258146374831*dt);for(let i=(d.particles||[]).length-1;i>=0;i--){const p=d.particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=damping;p.vy*=damping;if(p.life<=0)d.particles.splice(i,1);}for(let i=(d.rings||[]).length-1;i>=0;i--){const r=d.rings[i];r.age+=dt;if(r.age>=r.duration)d.rings.splice(i,1);}}
   function drawArcadeEffects(d){if(!d)return;ctx.save();for(const r of d.rings||[]){const t=r.age/r.duration;ctx.globalAlpha=1-t;ctx.beginPath();ctx.arc(r.x,r.y,r.radius+t*30,0,Math.PI*2);ctx.strokeStyle=r.color;ctx.lineWidth=2*(1-t);ctx.shadowColor=r.color;ctx.shadowBlur=10;ctx.stroke();}for(const p of d.particles||[]){ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.beginPath();ctx.arc(p.x,p.y,p.r*Math.max(.35,p.life/p.maxLife),0,Math.PI*2);ctx.fillStyle=p.color;ctx.shadowColor=p.color;ctx.shadowBlur=7;ctx.fill();}ctx.restore();}
   function drawBallTrail(ball,color='#fff',limit=14){
     // Keep the original dotted trail style and its exact history window.
@@ -3806,12 +3911,24 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     const box=$('arcadeHint');box.textContent=line;box.classList.remove('reaction-pop');void box.offsetWidth;box.classList.add('reaction-pop');
   }
   function pongRecord(){return loadBest('pong-total-wins');}
+  function pongServeSpeed(){const d=model.data,base=model.difficulty==='hard'?370:model.difficulty==='easy'?290:330;return base+Math.min(42,Math.floor((d?.aiStep||0)*1.7));}
   function initPong(){
     const bestWins=pongRecord(),bestMatch=loadBest('pong-best-match');
-    model.data={player:0,ai:0,bestWins,bestMatch,paddleH:94,paddleW:12,playerY:model.h/2,aiY:model.h/2,ball:{x:model.w/2,y:model.h/2,vx:300,vy:rand(-140,140),r:8,trail:[]},serve:0,aiReaction:0,aiTarget:model.h/2,aiStep:0,rally:0,playerStreak:0,aiStreak:0,lastTalkAt:0,lastLines:[],particles:[],rings:[],leftPulse:0,rightPulse:0,leftImpact:null,rightImpact:null};
+    const speed=model.difficulty==='hard'?370:model.difficulty==='easy'?290:330,angle=rand(-.27,.27);
+    model.data={player:0,ai:0,bestWins,bestMatch,paddleH:94,paddleW:12,playerY:model.h/2,aiY:model.h/2,ball:{x:model.w/2,y:model.h/2,vx:speed*Math.cos(angle),vy:speed*Math.sin(angle),r:8,trail:[]},rallySpeed:speed,serve:0,aiReaction:0,aiTarget:model.h/2,aiStep:0,rally:0,playerStreak:0,aiStreak:0,lastTalkAt:0,lastLines:[],particles:[],rings:[],leftPulse:0,rightPulse:0,leftImpact:null,rightImpact:null};
     updateScore(0,'');sayPong('start',true);
   }
-  function servePong(direction){const d=model.data,base=model.difficulty==='hard'?360:model.difficulty==='easy'?275:315;const speed=base+Math.min(24,Math.floor((d.aiStep||0)*1.0));d.ball={x:model.w/2,y:model.h/2,r:8,vx:speed*direction,vy:rand(-135,135),trail:[]};d.serve=.48;}
+  function servePong(direction){const d=model.data,speed=pongServeSpeed(),angle=rand(-.27,.27);d.rally=0;d.rallySpeed=speed;d.ball={x:model.w/2,y:model.h/2,r:8,vx:speed*direction*Math.cos(angle),vy:speed*Math.sin(angle),trail:[]};d.serve=.48;}
+  function pongPaddleBounce(d,b,direction,paddleY){
+    const offset=clamp((b.y-paddleY)/(d.paddleH*.5),-1,1);
+    const current=Math.hypot(b.vx,b.vy)||d.rallySpeed||300;
+    // Rally velocity is monotonic: each paddle hit adds a little pace; wall hits
+    // only reflect direction. A scored point is the sole place speed resets.
+    d.rallySpeed=Math.min(650,Math.max(d.rallySpeed||0,current)*1.028);
+    const angle=offset*1.02;
+    b.vx=direction*Math.cos(angle)*d.rallySpeed;
+    b.vy=Math.sin(angle)*d.rallySpeed;
+  }
   function reflectedPongY(y,top,bottom){const span=bottom-top,period=span*2;let v=((y-top)%period+period)%period;return top+(v>span?period-v:v);}
   function finishPongPoint(d,playerScored,b){
     if(playerScored){d.player++;d.playerStreak++;d.aiStreak=0;d.bestMatch=Math.max(d.bestMatch||0,d.player);saveBest('pong-best-match',d.bestMatch);sayPong('playerPoint',true);
@@ -3871,15 +3988,27 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     if(d.rightImpact){d.rightImpact.age+=dt;if(d.rightImpact.age>.30)d.rightImpact=null;}
     if(keysDown.has('arrowup')||keysDown.has('w'))d.playerY-=390*dt;if(keysDown.has('arrowdown')||keysDown.has('s'))d.playerY+=390*dt;
     d.playerY=clamp(d.playerY,d.paddleH/2+70,pongPlayBottom()-d.paddleH/2);
-    const b=d.ball,baseAI={easy:{speed:205,error:64,think:.23},normal:{speed:235,error:43,think:.18},hard:{speed:260,error:28,think:.14}}[model.difficulty]||{speed:235,error:43,think:.18};
-    const step=Math.min(25,d.aiStep||0),aiSpeed=baseAI.speed+step*3.0,aiError=Math.max(24,baseAI.error-step*.78),think=Math.max(.125,baseAI.think-step*.0022);
+    const b=d.ball,baseAI={
+      // Faster response, better intercept prediction and a smaller aim window.
+      easy:{speed:365,error:17,think:.075},
+      normal:{speed:445,error:9,think:.047},
+      hard:{speed:520,error:3.5,think:.028}
+    }[model.difficulty]||{speed:445,error:9,think:.047};
+    const step=Math.min(25,d.aiStep||0),aiSpeed=baseAI.speed+step*2.4,aiError=Math.max(1.5,baseAI.error-step*.38),think=Math.max(.022,baseAI.think-step*.0009);
     d.aiReaction-=dt;
     if(d.aiReaction<=0){
       d.aiReaction=think;
-      if(b.vx>0){const right=model.w-24-d.paddleW,travel=Math.max(0,(right-b.x)/Math.max(130,b.vx));d.aiTarget=reflectedPongY(b.y+b.vy*travel,d.paddleH/2+70,pongPlayBottom()-d.paddleH/2)+rand(-aiError,aiError);}
-      else d.aiTarget=model.h*.5+rand(-aiError*.22,aiError*.22);
+      if(b.vx>0){
+        const right=model.w-24-d.paddleW,travel=Math.max(0,(right-b.x-b.r)/Math.max(170,b.vx));
+        const predicted=reflectedPongY(b.y+b.vy*travel,d.paddleH/2+70,pongPlayBottom()-d.paddleH/2);
+        const lead=clamp(b.vy*travel*.025,-10,10);
+        d.aiTarget=clamp(predicted+lead+rand(-aiError,aiError),d.paddleH/2+70,pongPlayBottom()-d.paddleH/2);
+      }else{
+        const recover=clamp((b.y-model.h*.5)*.22,-d.paddleH*.30,d.paddleH*.30);
+        d.aiTarget=model.h*.5+recover+rand(-aiError*.14,aiError*.14);
+      }
     }
-    const aiDelta=d.aiTarget-d.aiY,maxStep=aiSpeed*dt,eased=aiDelta*(1-Math.exp(-dt*4.8));
+    const aiDelta=d.aiTarget-d.aiY,maxStep=aiSpeed*dt,eased=aiDelta*(1-Math.exp(-dt*9.2));
     d.aiY=clamp(d.aiY+clamp(eased,-maxStep,maxStep),d.paddleH/2+70,model.h-d.paddleH/2-12);
     if(d.serve>0){d.serve-=dt;return;}
     b.trail.push({x:b.x,y:b.y});if(b.trail.length>22)b.trail.shift();b.x+=b.vx*dt;b.y+=b.vy*dt;
@@ -3887,12 +4016,12 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     if(b.y+b.r>pongPlayBottom()){b.y=pongPlayBottom()-b.r;b.vy=-Math.abs(b.vy);d.rally++;spawnArcadeParticles(d,b.x,b.y,'#a9dff0',7,105);addArcadeRing(d,b.x,b.y,'#a9dff0',5);playSfx('pWall');if(d.rally&&d.rally%11===0)sayPong('longRally');}
     const left=24,right=model.w-24-d.paddleW;
     if(b.vx<0&&b.x-b.r<=left+d.paddleW&&b.x>left&&Math.abs(b.y-d.playerY)<d.paddleH/2+b.r){
-      b.x=left+d.paddleW+b.r;b.vx=Math.min(520,Math.abs(b.vx)*1.025);b.vy=clamp(b.vy+(b.y-d.playerY)*3.0,-410,410);d.leftPulse=1;d.leftImpact={y:clamp(b.y,d.playerY-d.paddleH/2+6,d.playerY+d.paddleH/2-6),age:0};d.rally++;
+      b.x=left+d.paddleW+b.r;pongPaddleBounce(d,b,1,d.playerY);d.leftPulse=1;d.leftImpact={y:clamp(b.y,d.playerY-d.paddleH/2+6,d.playerY+d.paddleH/2-6),age:0};d.rally++;
       spawnArcadeParticles(d,b.x,b.y,'#9eddea',12,145);addArcadeRing(d,b.x,b.y,'#9eddea',6);playSfx('pHit');
       if(Math.abs(b.y-d.playerY)>d.paddleH*.29)sayPong('skill');else if(d.rally&&d.rally%11===0)sayPong('longRally');
     }
     if(b.vx>0&&b.x+b.r>=right&&b.x<right+d.paddleW&&Math.abs(b.y-d.aiY)<d.paddleH/2+b.r){
-      b.x=right-b.r;b.vx=-Math.min(520,Math.abs(b.vx)*1.022);b.vy=clamp(b.vy+(b.y-d.aiY)*2.35,-390,390);d.rightPulse=1;d.rightImpact={y:clamp(b.y,d.aiY-d.paddleH/2+6,d.aiY+d.paddleH/2-6),age:0};d.rally++;
+      b.x=right-b.r;pongPaddleBounce(d,b,-1,d.aiY);d.rightPulse=1;d.rightImpact={y:clamp(b.y,d.aiY-d.paddleH/2+6,d.aiY+d.paddleH/2-6),age:0};d.rally++;
       spawnArcadeParticles(d,b.x,b.y,'#e4d0a8',10,125);addArcadeRing(d,b.x,b.y,'#e4d0a8',6);playSfx('pHit');
       if(d.aiStep>0&&Math.abs(b.y-d.aiY)>d.paddleH*.30)sayPong('aiSave');else if(d.rally&&d.rally%11===0)sayPong('longRally');
     }
@@ -3936,7 +4065,70 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   const squareName = i => FILES[i & 7] + (8 - (i >> 4));
   const squareIndex = name => (8 - Number(name[1])) * 16 + FILES.indexOf(name[0]);
   const moveKey = m => squareName(m[0]) + squareName(m[1]) + (m[2] || '');
-  let game = {history:[],moves:[],selected:-1,pendingPromotion:null,paused:false,running:false,thinking:false,botTimer:null,botPending:false,ended:false,claimed:'',whiteCaptured:[],blackCaptured:[],nodeCount:0,nodeLimit:18500,difficulty:'normal',difficultyChosen:false,soundEnabled:true,lastAnimation:null};
+  let game = {history:[],moves:[],selected:-1,pendingPromotion:null,paused:false,running:false,thinking:false,botTimer:null,botPending:false,ended:false,claimed:'',whiteCaptured:[],blackCaptured:[],nodeCount:0,nodeLimit:18500,difficulty:'normal',difficultyChosen:false,soundEnabled:true,lastAnimation:null,mode:'classic',puzzleStage:0,puzzleStepIndex:0,puzzleScore:100,puzzleSolved:false,puzzleLost:false,puzzleFeedback:'',puzzleTimer:null};
+
+  // Curated progressive mate puzzles. Every line is checked against the same legal-move engine before a stage is loaded.
+  const CHESS_PUZZLES = [
+    {fen:'k1KQ4/8/8/8/8/8/8/8 w - - 0 1',line:['d8a5'],type:'مات در یک حرکت'},
+    {fen:'5k2/8/5K2/8/5Q2/8/8/8 w - - 0 1',line:['f4b8'],type:'مات در یک حرکت'},
+    {fen:'8/8/8/8/8/k1K5/8/3Q4 w - - 0 1',line:['d1b3'],type:'مات در یک حرکت'},
+    {fen:'1Q6/8/8/8/8/4K3/8/4k3 w - - 0 1',line:['b8b1'],type:'مات در یک حرکت'},
+    {fen:'k7/2K5/8/8/8/8/8/4Q3 w - - 0 1',line:['e1a5'],type:'مات در یک حرکت'},
+    {fen:'5Q2/8/8/8/7k/5K2/8/8 w - - 0 1',line:['f8h6'],type:'مات در یک حرکت'},
+    {fen:'1k6/8/K4Q2/8/8/8/8/8 w - - 0 1',line:['f6d8'],type:'مات در یک حرکت'},
+    {fen:'8/7Q/8/k1K5/8/8/8/8 w - - 0 1',line:['h7a7'],type:'مات در یک حرکت'},
+    {fen:'8/8/8/8/5Q2/5K2/8/5k2 w - - 0 1',line:['f4c1'],type:'مات در یک حرکت'},
+    {fen:'8/3Q4/8/8/8/8/k7/2K5 w - - 0 1',line:['d7a4'],type:'مات در یک حرکت'},
+    {fen:'k1K1Q3/8/8/8/8/8/8/8 w - - 0 1',line:['c8c7','a8a7','e8a4'],type:'مات اجباری در دو حرکت'},
+    {fen:'7k/8/8/7K/8/8/8/7Q w - - 0 1',line:['h5g6','h8g8','h1a8'],type:'مات اجباری در دو حرکت'},
+    {fen:'8/8/8/1Q6/8/8/5K2/7k w - - 0 1',line:['b5b7','h1h2','b7h7'],type:'مات اجباری در دو حرکت'},
+    {fen:'8/8/5K1k/8/6Q1/8/8/8 w - - 0 1',line:['g4g5','h6h7','g5g7'],type:'مات اجباری در دو حرکت'},
+    {fen:'8/8/8/8/8/6K1/4Q3/6k1 w - - 0 1',line:['e2f2','g1h1','f2g2'],type:'مات اجباری در دو حرکت'}
+  ];
+  const CHESS_PUZZLE_STORAGE_KEY = 'sagsibil_chess_puzzle_progress_v1';
+  function readPuzzleProgress(){
+    const fallback={unlocked:1,scores:{},bestScores:{}};
+    try{
+      const saved=JSON.parse(localStorage.getItem(CHESS_PUZZLE_STORAGE_KEY)||'null');
+      if(!saved||typeof saved!=='object')return fallback;
+      return {unlocked:Math.max(1,Math.min(CHESS_PUZZLES.length,Number(saved.unlocked)||1)),scores:saved.scores&&typeof saved.scores==='object'?saved.scores:{},bestScores:saved.bestScores&&typeof saved.bestScores==='object'?saved.bestScores:{}};
+    }catch(_){return fallback;}
+  }
+  function writePuzzleProgress(progress){try{localStorage.setItem(CHESS_PUZZLE_STORAGE_KEY,JSON.stringify(progress));}catch(_){/* local storage may be disabled */}}
+  function currentPuzzle(){return CHESS_PUZZLES[game.puzzleStage]||CHESS_PUZZLES[0];}
+  function clearPuzzleTimer(){if(game.puzzleTimer)clearTimeout(game.puzzleTimer);game.puzzleTimer=null;}
+  function validatePuzzle(puzzle){
+    try{
+      let position=parseFen(puzzle.fen);
+      for(const encoded of puzzle.line){
+        const move=legalMoves(position).find(candidate=>moveKey(candidate)===encoded);
+        if(!move)return false;
+        position=applyMove(position,move);
+      }
+      return position.t===-1&&isCheck(position)&&legalMoves(position).length===0;
+    }catch(_){return false;}
+  }
+  function puzzleMistakePenalty(){return Math.min(20,10+Math.floor(game.puzzleStage/3)*2);}
+  function updatePuzzleHud(){
+    if(game.mode!=='puzzle')return;
+    const puzzle=currentPuzzle(),progress=readPuzzleProgress(),stage=game.puzzleStage+1;
+    $('chessPuzzleHud').hidden=false;
+    $('chessPuzzleStageLabel').textContent=`مرحله ${stage} از ${CHESS_PUZZLES.length}`;
+    $('chessPuzzleStageType').textContent=puzzle.type;
+    $('chessPuzzleScore').textContent=String(game.puzzleScore);
+    $('chessPuzzleBest').textContent=progress.bestScores[String(stage)]==null?'—':String(progress.bestScores[String(stage)]);
+    $('chessPuzzleEntryProgress').textContent=`${progress.unlocked} از ${CHESS_PUZZLES.length} مرحله باز شده · امتیاز شروع ۱۰۰ · جریمه اشتباه این مرحله ${puzzleMistakePenalty()} امتیاز`;
+  }
+  function recordPuzzleCompletion(){
+    if(game.puzzleSolved)return;
+    game.puzzleSolved=true;
+    const progress=readPuzzleProgress(),key=String(game.puzzleStage+1),score=Math.max(0,Math.min(100,game.puzzleScore));
+    progress.scores[key]=score;
+    progress.bestScores[key]=Math.max(Number(progress.bestScores[key])||0,score);
+    progress.unlocked=Math.max(progress.unlocked,Math.min(CHESS_PUZZLES.length,game.puzzleStage+2));
+    writePuzzleProgress(progress);
+    updatePuzzleHud();
+  }
 
   function parseFen(fen) {
     const fields = fen.trim().split(/\s+/), rows = fields[0].split('/'), b = Array(128).fill('.');
@@ -4102,130 +4294,442 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   }
   function evaluateWhite(s) {
     let score = 0, bishopPairWhite = 0, bishopPairBlack = 0, material = 0;
-    for (let i=0;i<128;i++) if (on(i) && s.b[i] !== '.' && s.b[i].toLowerCase() !== 'k') material += VALUE[s.b[i].toLowerCase()] || 0;
-    const endgame = material < 2500;
+    const pawnFiles = [Array(8).fill(0),Array(8).fill(0)];
+    const pawns = [[],[]], kingSquares = {'1':-1,'-1':-1};
+    for(let i=0;i<128;i++){
+      if(!on(i)||s.b[i]==='.')continue;
+      const piece=s.b[i],type=piece.toLowerCase(),color=side(piece);
+      if(type==='k')kingSquares[color]=i;
+      else material+=VALUE[type]||0;
+    }
+    const endgame=material<2500;
     for (let i=0;i<128;i++) {
       if (!on(i)) continue;
-      const piece = s.b[i];
-      if (piece === '.') continue;
-      const color = side(piece), type = piece.toLowerCase();
-      if (type === 'b') { if (color === 1) bishopPairWhite++; else bishopPairBlack++; }
-      const row = i >> 4, col = i & 7;
-      const value = (type === 'k' ? 0 : VALUE[type]) + pieceSquareBonus(piece,row,col,endgame);
-      score += color * value;
+      const piece=s.b[i];
+      if (piece==='.') continue;
+      const color=side(piece),type=piece.toLowerCase(),row=i>>4,col=i&7;
+      if(type==='p') { const ci=color===1?0:1; pawnFiles[ci][col]++; pawns[ci].push({row,col,advance:color===1?6-row:row-1}); }
+      if(type==='b') { if(color===1) bishopPairWhite++; else bishopPairBlack++; }
+      const value=(type==='k'?0:VALUE[type])+pieceSquareBonus(piece,row,col,endgame);
+      score += color*value;
     }
-    if (bishopPairWhite >= 2) score += 25;
-    if (bishopPairBlack >= 2) score -= 25;
-    return score;
-  }
-  function moveOrderScore(s,m) {
-    const attacker = VALUE[s.b[m[0]].toLowerCase()] || 0;
-    const victim = m[3] === 'ep' ? 100 : (VALUE[(s.b[m[1]] || '.').toLowerCase()] || 0);
-    let score = victim ? 10000 + victim*10 - attacker : 0;
-    if (m[2]) score += 8000 + (VALUE[m[2]] || 0);
-    if (m[3] === 'castle') score += 80;
-    return score;
-  }
-  function qSearch(s,alpha,beta,ply,remaining) {
-    game.nodeCount++;
-    const checked = isCheck(s), moves = legalMoves(s);
-    if (!moves.length) return checked ? -MATE + ply : 0;
-    const stand = s.t * evaluateWhite(s);
-    if (!checked) {
-      if (stand >= beta) return stand;
-      if (stand > alpha) alpha = stand;
-    }
-    if (remaining <= 0 || game.nodeCount > (game.nodeLimit || 18500)) return stand;
-    const candidates = checked ? moves : moves.filter(m => s.b[m[1]] !== '.' || m[3] === 'ep' || !!m[2]);
-    candidates.sort((a,b) => moveOrderScore(s,b)-moveOrderScore(s,a));
-    let best = checked ? -INF : stand;
-    for (const move of candidates) {
-      const score = -qSearch(applyMove(s,move),-beta,-alpha,ply+1,remaining-1);
-      if (score > best) best = score;
-      if (score > alpha) alpha = score;
-      if (alpha >= beta || game.nodeCount > (game.nodeLimit || 18500)) break;
-    }
-    return best;
-  }
-  function negamax(s,depth,alpha,beta,ply) {
-    game.nodeCount++;
-    const moves = legalMoves(s), checked = isCheck(s);
-    if (!moves.length) return checked ? -MATE + ply : 0;
-    if (s.half >= 150 || insufficientMaterial(s)) return 0;
-    if (depth <= 0) return qSearch(s,alpha,beta,ply,3);
-    moves.sort((a,b) => moveOrderScore(s,b)-moveOrderScore(s,a));
-    let best = -INF;
-    for (const move of moves) {
-      const score = -negamax(applyMove(s,move),depth-1,-beta,-alpha,ply+1);
-      if (score > best) best = score;
-      if (score > alpha) alpha = score;
-      if (alpha >= beta || game.nodeCount > (game.nodeLimit || 18500)) break;
-    }
-    return best;
-  }
-  function chooseBotMove(s) {
-    const moves = legalMoves(s);
-    if (!moves.length) return null;
-    const level = game.difficulty || 'normal';
-    game.nodeCount = 0;
-    game.nodeLimit = level === 'easy' ? 5200 : level === 'hard' ? 30000 : 18500;
-    moves.sort((a,b) => moveOrderScore(s,b)-moveOrderScore(s,a));
-
-    // Beginner: still understands checks and captures, but deliberately varies among
-    // near-equal moves and occasionally overlooks a tactic to feel more forgiving.
-    if (level === 'easy') {
-      const scored = [];
-      for (const move of moves) {
-        const score = -negamax(applyMove(s,move),0,-INF,INF,1);
-        scored.push({move,score});
-        if (game.nodeCount > game.nodeLimit) break;
+    for(let ci=0;ci<2;ci++){
+      const color=ci===0?1:-1,enemy=1-ci,sign=color;
+      for(let file=0;file<8;file++) if(pawnFiles[ci][file]>1) score-=sign*13*(pawnFiles[ci][file]-1);
+      for(const pawn of pawns[ci]){
+        const isolated=(pawn.col===0||pawnFiles[ci][pawn.col-1]===0)&&(pawn.col===7||pawnFiles[ci][pawn.col+1]===0);
+        if(isolated) score-=sign*13;
+        let passed=true;
+        for(const ep of pawns[enemy]){
+          if(Math.abs(ep.col-pawn.col)<=1 && (color===1?ep.row<pawn.row:ep.row>pawn.row)){passed=false;break;}
+        }
+        if(passed) score+=sign*(12+pawn.advance*pawn.advance*3);
       }
-      if (!scored.length) return moves[Math.floor(Math.random()*moves.length)];
-      scored.sort((a,b) => b.score-a.score);
-      const bestScore = scored[0].score;
-      const forgivingPool = scored.filter(item => item.score >= bestScore-280).slice(0,6);
-      const occasionalMistakePool = scored.slice(0,Math.min(9,scored.length));
-      const pool = Math.random() < .16 ? occasionalMistakePool : forgivingPool;
-      return (pool[Math.floor(Math.random()*pool.length)] || scored[0]).move;
     }
-
-    // Regular: the existing balanced search depth.
-    // Expert: one extra ply and a larger node budget for stronger tactical replies.
-    const depth = level === 'hard' ? 3 : 2;
-    let best = moves[0], bestScore = -INF, alpha = -INF;
-    for (const move of moves) {
-      const score = -negamax(applyMove(s,move),depth,-INF,-alpha,1);
-      if (score > bestScore) { bestScore = score; best = move; }
-      if (score > alpha) alpha = score;
-      if (game.nodeCount > game.nodeLimit) break;
+    // Open and semi-open files make rooks more useful; king shelter matters before the endgame.
+    for(let i=0;i<128;i++){
+      if(!on(i))continue;
+      const piece=s.b[i];if(piece==='.')continue;
+      const type=piece.toLowerCase(),color=side(piece),col=i&7,row=i>>4;
+      if(type==='r'){
+        const own=pawnFiles[color===1?0:1][col],enemy=pawnFiles[color===1?1:0][col];
+        if(!own) score+=color*(enemy?8:17);
+      }
+      if(type==='k'&&!endgame){
+        let shield=0;
+        const dir=color===1?-1:1;
+        for(let df=-1;df<=1;df++){
+          const f=col+df;if(f<0||f>7)continue;
+          for(let step=1;step<=2;step++){
+            const rr=row+dir*step;if(rr<0||rr>7)continue;
+            const q=s.b[rr*16+f];if(q===(color===1?'P':'p')){shield+=step===1?11:5;break;}
+          }
+        }
+        score+=color*shield;
+      }
+    }
+    if (bishopPairWhite >= 2) score += 28;
+    if (bishopPairBlack >= 2) score -= 28;
+    if(endgame){
+      for(const color of [1,-1]){
+        const king=kingSquares[color];if(king<0)continue;
+        const center=7-(Math.abs(3.5-(king&7))+Math.abs(3.5-(king>>4)));
+        score+=color*center*9;
+      }
+    }
+    return score;
+  }
+  const CHESS_SEARCH_ABORT = Object.freeze({searchAborted:true});
+  const TT_EXACT=0, TT_LOWER=1, TT_UPPER=2;
+  function searchVisit(){
+    game.nodeCount++;
+    // Check the clock and node budget in small batches rather than on every node.
+    // This reduces Date.now() overhead while keeping time-limit overshoot negligible.
+    if((game.nodeCount & 31)===0 && (game.nodeCount>game.nodeLimit||(game.searchDeadline&&Date.now()>game.searchDeadline))) throw CHESS_SEARCH_ABORT;
+  }
+  function searchKey(s){return s.b.join('')+'|'+s.t+'|'+s.c+'|'+s.ep+'|'+Math.min(100,s.half);}
+  function mateToTable(score,ply){
+    if(score>MATE-10000)return score+ply;
+    if(score<-MATE+10000)return score-ply;
+    return score;
+  }
+  function mateFromTable(score,ply){
+    if(score>MATE-10000)return score-ply;
+    if(score<-MATE+10000)return score+ply;
+    return score;
+  }
+  function quietMove(s,m){return s.b[m[1]]==='.'&&m[3]!=='ep'&&!m[2];}
+  function moveOrderScore(s,m,ply=0,ttMove=''){
+    const key=moveKey(m),attacker=VALUE[(s.b[m[0]]||'.').toLowerCase()]||0;
+    const victim=m[3]==='ep'?100:(VALUE[(s.b[m[1]]||'.').toLowerCase()]||0);
+    let score=0;
+    if(ttMove&&key===ttMove)score+=10000000;
+    if(victim)score+=1000000+victim*24-attacker;
+    if(m[2])score+=850000+(VALUE[m[2]]||0)*8;
+    if(!victim&&!m[2]){
+      const killers=game.killers?.[ply]||[];
+      if(killers[0]===key)score+=700000;
+      else if(killers[1]===key)score+=650000;
+      score+=game.historyHeuristic?.get((m[0]<<7)|m[1])||0;
+    }
+    if(m[3]==='castle')score+=140;
+    return score;
+  }
+  function rememberQuietCutoff(s,m,ply,depth){
+    const key=moveKey(m);
+    if(!game.killers[ply])game.killers[ply]=[];
+    const list=game.killers[ply];
+    if(list[0]!==key){list[1]=list[0];list[0]=key;}
+    const hk=(m[0]<<7)|m[1];
+    game.historyHeuristic.set(hk,Math.min(50000,(game.historyHeuristic.get(hk)||0)+depth*depth*12));
+  }
+  function qSearch(s,alpha,beta,ply,remaining){
+    searchVisit();
+    const checked=isCheck(s),moves=legalMoves(s);
+    if(!moves.length)return checked?-MATE+ply:0;
+    const stand=s.t*evaluateWhite(s);
+    if(!checked){
+      if(stand>=beta)return stand;
+      if(stand>alpha)alpha=stand;
+    }
+    if(remaining<=0)return checked?stand-320:stand;
+    const candidates=checked?moves:moves.filter(m=>s.b[m[1]]!=='.'||m[3]==='ep'||!!m[2]);
+    candidates.sort((a,b)=>moveOrderScore(s,b,ply)-moveOrderScore(s,a,ply));
+    let best=checked?-INF:stand;
+    for(const move of candidates){
+      const score=-qSearch(applyMove(s,move),-beta,-alpha,ply+1,remaining-1);
+      if(score>best)best=score;
+      if(score>alpha)alpha=score;
+      if(alpha>=beta)break;
     }
     return best;
+  }
+  function negamax(s,depth,alpha,beta,ply,extensions=2){
+    searchVisit();
+    if(s.half>=150||insufficientMaterial(s))return 0;
+    const checked=isCheck(s),key=searchKey(s),alphaStart=alpha,betaStart=beta;
+    const table=game.searchTable,entry=table.get(key);
+    let ttMove='';
+    if(entry){
+      ttMove=entry.move||'';
+      if(entry.depth>=depth){
+        const cached=mateFromTable(entry.score,ply);
+        if(entry.flag===TT_EXACT)return cached;
+        if(entry.flag===TT_LOWER)alpha=Math.max(alpha,cached);
+        else if(entry.flag===TT_UPPER)beta=Math.min(beta,cached);
+        if(alpha>=beta)return cached;
+      }
+    }
+    if(depth<=0){
+      if(checked&&extensions>0)return negamax(s,1,alpha,beta,ply,extensions-1);
+      return qSearch(s,alpha,beta,ply,game.qDepth||5);
+    }
+    const moves=legalMoves(s);
+    if(!moves.length)return checked?-MATE+ply:0;
+    if(checked&&extensions>0){depth++;extensions--;}
+    moves.sort((a,b)=>moveOrderScore(s,b,ply,ttMove)-moveOrderScore(s,a,ply,ttMove));
+    let best=-INF,bestMove=null,index=0;
+    for(const move of moves){
+      const child=applyMove(s,move),quiet=quietMove(s,move);
+      let score;
+      if(index===0){
+        score=-negamax(child,depth-1,-beta,-alpha,ply+1,extensions);
+      }else{
+        const reduction=depth>=3&&index>=4&&quiet&&!checked?1:0;
+        score=-negamax(child,Math.max(0,depth-1-reduction),-alpha-1,-alpha,ply+1,extensions);
+        if(reduction&&score>alpha)score=-negamax(child,depth-1,-alpha-1,-alpha,ply+1,extensions);
+        if(score>alpha&&score<beta)score=-negamax(child,depth-1,-beta,-alpha,ply+1,extensions);
+      }
+      index++;
+      if(score>best){best=score;bestMove=move;}
+      if(score>alpha)alpha=score;
+      if(alpha>=beta){if(quiet)rememberQuietCutoff(s,move,ply,depth);break;}
+    }
+    if(table.size<80000||table.has(key)){
+      const flag=best<=alphaStart?TT_UPPER:best>=betaStart?TT_LOWER:TT_EXACT;
+      table.set(key,{depth,score:mateToTable(best,ply),flag,move:bestMove?moveKey(bestMove):ttMove});
+    }
+    return best;
+  }
+  function chooseBotMove(s){
+    const moves=legalMoves(s);
+    if(!moves.length)return null;
+    const level=game.difficulty||'normal';
+    // Keep the established 5x / 10x / 15x search budgets, but spend time only
+    // where the position deserves it. Simple opening moves return quickly;
+    // checks, tactical positions and low-material endgames get a deeper window.
+    const profiles={
+      easy:{nodeLimit:26000,maxDepth:4,qDepth:5,quickMs:130,mediumMs:300,complexMs:720},
+      normal:{nodeLimit:185000,maxDepth:6,qDepth:6,quickMs:170,mediumMs:520,complexMs:1400},
+      hard:{nodeLimit:450000,maxDepth:7,qDepth:7,quickMs:220,mediumMs:760,complexMs:2000}
+    };
+    const profile=profiles[level]||profiles.normal;
+    let material=0,captures=0,checkingMoves=0;
+    for(let i=0;i<128;i++)if(on(i)&&s.b[i]!=='.'&&s.b[i].toLowerCase()!=='k')material+=VALUE[s.b[i].toLowerCase()]||0;
+    const rootScores=[];
+    for(const move of moves){
+      const victim=move[3]==='ep'?100:(VALUE[(s.b[move[1]]||'.').toLowerCase()]||0);
+      if(victim)captures++;
+      const child=applyMove(s,move);
+      const givesCheck=isCheck(child);
+      if(givesCheck)checkingMoves++;
+      const moverValue=VALUE[(s.b[move[0]]||'.').toLowerCase()]||0;
+      let score=s.t*evaluateWhite(child);
+      if(givesCheck)score+=42;
+      if(victim)score+=Math.round(victim*.18);
+      // Avoid leaving a valuable piece en prise when it has no friendly defender.
+      if(attacked(child,move[1],-s.t)&&!attacked(child,move[1],s.t))score-=Math.round(moverValue*.42);
+      rootScores.push({move,score,order:moveOrderScore(s,move,0)});
+    }
+    const fallbackMove=rootScores.reduce((best,item)=>!best||item.score>best.score?item:best,null);
+    rootScores.sort((a,b)=>(b.order+b.score*.15)-(a.order+a.score*.15));
+    const orderedRoot=rootScores.map(item=>item.move);
+    const endgame=material<=2600;
+    const tactical=isCheck(s)||checkingMoves>=3||captures>=4||orderedRoot.length<=5;
+    const complex=tactical||endgame||orderedRoot.length>=30;
+    const medium=!complex&&(checkingMoves>=1||captures>=2||orderedRoot.length>=24);
+    const timeMs=complex?profile.complexMs:medium?profile.mediumMs:profile.quickMs;
+    game.nodeCount=0;game.nodeLimit=profile.nodeLimit;game.qDepth=profile.qDepth;
+    const searchStarted=Date.now();game.searchDeadline=searchStarted+timeMs;
+    game.searchTable=new Map();game.killers=[];game.historyHeuristic=new Map();
+    let bestMove=fallbackMove?.move||orderedRoot[0],bestScore=fallbackMove?.score??-INF,completedDepth=0,previousBest=moveKey(bestMove),stableIterations=0;
+    for(let depth=1;depth<=profile.maxDepth;depth++){
+      try{
+        const ordered=orderedRoot.slice().sort((a,b)=>moveOrderScore(s,b,0,previousBest)-moveOrderScore(s,a,0,previousBest));
+        let iterationBest=ordered[0],iterationScore=-INF,alpha=-INF;
+        for(const move of ordered){
+          const score=-negamax(applyMove(s,move),depth-1,-INF,-alpha,1);
+          if(score>iterationScore){iterationScore=score;iterationBest=move;}
+          if(score>alpha)alpha=score;
+        }
+        const nextKey=moveKey(iterationBest);
+        stableIterations=nextKey===previousBest?stableIterations+1:0;
+        bestMove=iterationBest;bestScore=iterationScore;completedDepth=depth;previousBest=nextKey;
+        // In quiet positions a stable principal move across iterations is enough;
+        // keep searching volatile / tactical / endgame positions for their budget.
+        if(!complex&&depth>=3&&stableIterations>=2)break;
+      }catch(error){
+        if(error!==CHESS_SEARCH_ABORT)throw error;
+        break;
+      }
+    }
+    game.lastSearchStats={depth:completedDepth,nodes:game.nodeCount,limit:game.nodeLimit,score:bestScore,elapsedMs:Date.now()-searchStarted,budgetMs:timeMs,complex};
+    game.searchDeadline=0;
+    return bestMove;
+  }
+
+  // The search itself runs in an embedded Blob Worker. No CDN, no network and no
+  // main-thread search stall: canvas effects and piece animations stay responsive.
+  let chessSearchWorker=null,chessSearchWorkerUrl='',chessSearchPending=null,chessSearchId=0;
+  function ensureChessSearchWorker(){
+    if(chessSearchWorker)return true;
+    if(!window.Worker||!window.Blob||!window.URL?.createObjectURL)return false;
+    try{
+      const workerFunctions=[on,side,squareName,moveKey,attacked,isCheck,applyMove,pseudoMoves,legalMoves,insufficientMaterial,pieceSquareBonus,evaluateWhite,searchVisit,searchKey,mateToTable,mateFromTable,quietMove,moveOrderScore,rememberQuietCutoff,qSearch,negamax,chooseBotMove];
+      const source=[
+        `const FILES=${JSON.stringify(FILES)};`,
+        `const DIRS=${JSON.stringify(DIRS)};`,
+        `const VALUE=${JSON.stringify(VALUE)};`,
+        `const INF=${INF},MATE=${MATE},TT_EXACT=${TT_EXACT},TT_LOWER=${TT_LOWER},TT_UPPER=${TT_UPPER};`,
+        `const CHESS_SEARCH_ABORT=Object.freeze({searchAborted:true});`,
+        `let game={};`,
+        `const on=${on.toString()};`,
+        `const side=${side.toString()};`,
+        `const squareName=${squareName.toString()};`,
+        `const moveKey=${moveKey.toString()};`,
+        ...workerFunctions.slice(4).map(fn=>fn.toString()),
+        `self.onmessage=function(event){const data=event.data||{};try{game={difficulty:data.difficulty||'normal',nodeCount:0,nodeLimit:0,qDepth:0,searchDeadline:0,searchTable:new Map(),killers:[],historyHeuristic:new Map()};const move=chooseBotMove(data.position);self.postMessage({id:data.id,move,stats:game.lastSearchStats||null});}catch(error){self.postMessage({id:data.id,error:String(error&&error.message||error)});}};`
+      ].join('\n');
+      const blob=new Blob([source],{type:'text/javascript'});
+      chessSearchWorkerUrl=URL.createObjectURL(blob);
+      chessSearchWorker=new Worker(chessSearchWorkerUrl);
+      chessSearchWorker.onmessage=event=>{
+        const data=event.data||{},pending=chessSearchPending;
+        if(!pending||data.id!==pending.id)return;
+        chessSearchPending=null;
+        if(data.stats)game.lastSearchStats=data.stats;
+        pending.resolve(Array.isArray(data.move)?data.move:chooseQuickFallback(pending.position));
+      };
+      chessSearchWorker.onerror=()=>{
+        const pending=chessSearchPending;chessSearchPending=null;
+        disposeChessSearchWorker();
+        if(pending)pending.resolve(chooseQuickFallback(pending.position));
+      };
+      return true;
+    }catch(_){disposeChessSearchWorker();return false;}
+  }
+  function disposeChessSearchWorker(){
+    if(chessSearchWorker){try{chessSearchWorker.terminate();}catch(_){}chessSearchWorker=null;}
+    if(chessSearchWorkerUrl){try{URL.revokeObjectURL(chessSearchWorkerUrl);}catch(_){}chessSearchWorkerUrl='';}
+  }
+  function chooseQuickFallback(s){
+    const moves=legalMoves(s);if(!moves.length)return null;
+    let best=moves[0],bestScore=-INF;
+    for(const move of moves){
+      const child=applyMove(s,move),victim=move[3]==='ep'?100:(VALUE[(s.b[move[1]]||'.').toLowerCase()]||0),mover=VALUE[(s.b[move[0]]||'.').toLowerCase()]||0;
+      let score=s.t*evaluateWhite(child)+(victim?Math.round(victim*.2):0)+(isCheck(child)?35:0);
+      if(attacked(child,move[1],-s.t)&&!attacked(child,move[1],s.t))score-=mover*.4;
+      if(score>bestScore){bestScore=score;best=move;}
+    }
+    return best;
+  }
+  function requestChessBotMove(position){
+    if(!ensureChessSearchWorker())return Promise.resolve(chooseQuickFallback(position));
+    const id=++chessSearchId;
+    return new Promise(resolve=>{
+      chessSearchPending={id,resolve,position};
+      try{chessSearchWorker.postMessage({id,position,difficulty:game.difficulty});}
+      catch(_){chessSearchPending=null;resolve(chooseQuickFallback(position));}
+    });
   }
 
   function clearBotTimer() {
     if (game.botTimer) clearTimeout(game.botTimer);
     game.botTimer = null;
+    if(chessSearchPending){
+      const pending=chessSearchPending;chessSearchPending=null;
+      disposeChessSearchWorker();
+      pending.resolve(null);
+    }
+  }
+  function selectChessMode(mode) {
+    if(!game.running || !['classic','puzzle','king-hill','three-check'].includes(mode)) return;
+    if(mode==='puzzle'){selectPuzzleMode();return;}
+    game.mode=mode;
+    $('chessModeScreen').hidden=true;
+    $('chessDifficultyScreen').hidden=false;
+    page.classList.add('chess-selecting');
   }
   function selectDifficulty(level) {
     if (!['easy','normal','hard'].includes(level) || !game.running) return;
-    clearBotTimer();
+    clearBotTimer();clearPuzzleTimer();
+    if(!['classic','king-hill','three-check'].includes(game.mode))game.mode='classic';
     game.difficulty = level;
     game.difficultyChosen = true;
     const labels = {easy:'مبتدی',normal:'متوسط',hard:'حرفه‌ای'};
     $('chessBotLevel').textContent = `مهره‌های سیاه · ${labels[level]}`;
     $('chessBotState').textContent = labels[level];
+    $('chessPuzzleHud').hidden=true;
+    page.classList.remove('chess-puzzle-mode');
     $('chessDifficultyScreen').hidden = true;
     page.classList.remove('chess-selecting');
     resetGame();
   }
+  function selectPuzzleMode(){
+    if(!game.running)return;
+    clearBotTimer();clearPuzzleTimer();
+    game.mode='puzzle';game.difficultyChosen=true;game.paused=false;
+    // The puzzle starts directly from the mode picker; hide that screen as well
+    // as the difficulty screen so the board becomes visible.
+    $('chessModeScreen').hidden=true;
+    const progress=readPuzzleProgress();
+    game.puzzleStage=Math.max(0,Math.min(CHESS_PUZZLES.length-1,progress.unlocked-1));
+    $('chessDifficultyScreen').hidden=true;
+    page.classList.remove('chess-selecting');
+    page.classList.add('chess-puzzle-mode');
+    $('chessBotLevel').textContent='شاه سیاه · حریف پازل';
+    $('chessBotState').textContent='پازل';
+    loadPuzzleStage(game.puzzleStage);
+  }
+  function loadPuzzleStage(index){
+    clearBotTimer();clearPuzzleTimer();
+    const progress=readPuzzleProgress();
+    game.puzzleStage=Math.max(0,Math.min(CHESS_PUZZLES.length-1,index));
+    if(game.puzzleStage>=progress.unlocked)game.puzzleStage=progress.unlocked-1;
+    const puzzle=currentPuzzle();
+    if(!validatePuzzle(puzzle)){
+      game.puzzleFeedback='این مرحله در حال حاضر قابل بارگذاری نیست.';
+      $('chessStatus').textContent=game.puzzleFeedback;
+      return;
+    }
+    game.lastAnimation=null;game.history=[parseFen(puzzle.fen)];game.moves=[];game.selected=-1;game.pendingPromotion=null;
+    game.paused=false;game.thinking=false;game.botPending=false;game.ended=false;game.claimed='';
+    game.whiteCaptured=[];game.blackCaptured=[];game.puzzleStepIndex=0;game.puzzleScore=100;game.puzzleSolved=false;game.puzzleLost=false;game.puzzleFeedback='حرکت درست را پیدا کن.';
+    $('chessPromotionModal').hidden=true;$('chessResultOverlay').hidden=true;$('chessNextPuzzleButton').hidden=true;
+    $('chessRestartResultButton').textContent='تکرار این مرحله';
+    $('chessBotLevel').textContent=`مرحله ${game.puzzleStage+1} · شاه سیاه`;
+    $('chessBotState').textContent='پازل';
+    $('chessClaimDraw').hidden=true;
+    updatePuzzleHud();render();
+  }
+  function registerPuzzleMistake(from=-1,to=-1){
+    if(game.mode!=='puzzle'||game.puzzleSolved||game.paused||game.thinking)return;
+    const penalty=puzzleMistakePenalty();
+    game.puzzleScore=Math.max(0,game.puzzleScore-penalty);
+    if(game.puzzleScore===0){
+      game.puzzleLost=true;
+      game.ended=true;
+      game.puzzleFeedback='امتیازت تمام شد؛ این مرحله را باختی.';
+    }else{
+      game.puzzleFeedback=`حرکت اشتباه بود؛ ${penalty} امتیاز کم شد. دوباره تلاش کن.`;
+    }
+    updatePuzzleHud();render();
+    const board=$('chessBoard'),score=$('chessPuzzleHud').querySelector('.chess-puzzle-score');
+    if(board){board.classList.remove('fx-wrong');void board.offsetWidth;board.classList.add('fx-wrong');}
+    if(from>=0){const a=board?.querySelector(`[data-square="${from}"]`);if(a){a.classList.remove('fx-wrong');void a.offsetWidth;a.classList.add('fx-wrong');}}
+    if(to>=0){const b=board?.querySelector(`[data-square="${to}"]`);if(b){b.classList.remove('fx-wrong');void b.offsetWidth;b.classList.add('fx-wrong');}}
+    if(score){score.classList.remove('is-penalty');void score.offsetWidth;score.classList.add('is-penalty');const loss=document.createElement('span');loss.className='chess-score-loss';loss.textContent=`−${penalty}`;score.appendChild(loss);setTimeout(()=>{loss.remove();score.classList.remove('is-penalty');},760);}
+    if(game.soundEnabled){window.SagsibilGameAudioUnlock?.();window.SagsibilChessSfx?.('p',{wrong:true});}
+    setTimeout(()=>{board?.classList.remove('fx-wrong');board?.querySelectorAll('.fx-wrong').forEach(el=>el.classList.remove('fx-wrong'));},460);
+  }
+  function schedulePuzzleReply(){
+    if(game.mode!=='puzzle'||!game.running||game.paused||game.puzzleSolved)return;
+    const puzzle=currentPuzzle(),encoded=puzzle.line[game.puzzleStepIndex],position=game.history[game.history.length-1];
+    if(!encoded||position.t!==-1)return;
+    clearPuzzleTimer();game.thinking=true;game.puzzleFeedback='حریف در حال پاسخ دادن است…';render();
+    game.puzzleTimer=setTimeout(()=>{
+      game.puzzleTimer=null;
+      if(!game.running||game.paused||game.puzzleSolved)return;
+      const current=game.history[game.history.length-1],reply=legalMoves(current).find(candidate=>moveKey(candidate)===encoded);
+      game.thinking=false;
+      if(!reply){game.puzzleFeedback='خطای داخلی در پاسخ این مرحله؛ مرحله را دوباره شروع کن.';render();return;}
+      makeMove(reply,-1);
+    },460);
+  }
   function setPauseOverlay() { $('chessPauseOverlay').hidden = !game.paused; }
   function setResultOverlay(status) {
-    const overlay = $('chessResultOverlay');
+    const overlay = $('chessResultOverlay'),nextButton=$('chessNextPuzzleButton');
     overlay.hidden = !status.done;
-    if (status.done) {
-      $('chessResultTitle').textContent = status.winner === 1 ? 'بردی!' : status.winner === -1 ? 'بات برنده شد' : 'بازی مساوی شد';
-      $('chessResultMessage').textContent = status.text;
+    nextButton.hidden=true;
+    overlay.classList.toggle('chess-puzzle-death',game.mode==='puzzle'&&game.puzzleLost);
+    if(!status.done){$('chessRestartResultButton').textContent='بازی دوباره';return;}
+    if(game.mode==='puzzle'&&game.puzzleLost){
+      $('chessResultTitle').textContent='شکست خوردی';
+      $('chessResultMessage').textContent='تمام امتیازت را از دست دادی. این بازی تمام شد؛ از مرحلهٔ اول دوباره شروع کن.';
+      $('chessRestartResultButton').textContent='شروع دوباره از مرحلهٔ اول';
+      nextButton.hidden=true;
+      return;
     }
+    if(game.mode==='puzzle'&&game.puzzleSolved){
+      $('chessResultTitle').textContent='مرحله حل شد!';
+      $('chessResultMessage').textContent=`آفرین! این مرحله را با ${game.puzzleScore} امتیاز تمام کردی. امتیاز ثبت شد.`;
+      $('chessRestartResultButton').textContent='تکرار این مرحله';
+      if(game.puzzleStage<CHESS_PUZZLES.length-1){nextButton.hidden=false;nextButton.textContent='رفتن به مرحلهٔ بعد';}
+      return;
+    }
+    $('chessRestartResultButton').textContent='بازی دوباره';
+    $('chessResultTitle').textContent = status.winner === 1 ? 'بردی!' : status.winner === -1 ? 'بات برنده شد' : 'بازی مساوی شد';
+    $('chessResultMessage').textContent = status.text;
   }
   // Chess piece artwork: Chessnut by Alexis Luengas, Apache License 2.0.
   // Source: https://github.com/LexLuengas/chessnut-pieces (white/black SVGs).
@@ -4259,57 +4763,220 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   function moveHistoryMarkup() {
     return game.moves.slice(-4).map(record => `<span>${record.side === 1 ? 'شما' : 'بات'}: ${record.notation}</span>`).join('');
   }
-  function animatePieceMove(from,to,type,variant='move') {
-    const source=boardEl.querySelector(`[data-square="${from}"]`);
-    const target=boardEl.querySelector(`[data-square="${to}"]`);
-    const image=target?.querySelector('.chess-piece');
-    if(!source||!target||!image||typeof image.animate!=='function')return;
+  function chessReducedMotion(){return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}
+  function chessSquare(index){return boardEl.querySelector(`[data-square="${index}"]`);}
+  function clearChessFxClass(element,className,duration=700){
+    if(!element)return;
+    element.classList.remove(className);
+    void element.offsetWidth;
+    element.classList.add(className);
+    window.setTimeout(()=>element.classList.remove(className),duration);
+  }
+  function spawnChessImpact(index,kind='land',mover=1){
+    if(index<0||chessReducedMotion()||!window.Element||typeof Element.prototype.animate!=='function')return;
+    const square=chessSquare(index);if(!square)return;
+    const palette={
+      land:mover===1?['#f5e1ad','#d5bb7d','#fff4d8']:['#d7e5d9','#9eb7a7','#f1f7ed'],
+      capture:['#ffd18a','#ef936f','#fff0ce'],
+      check:['#ff8974','#e0524b','#ffd2a7'],
+      mate:['#ff927b','#e0ad72','#fff0ce'],
+      draw:['#d4dfbd','#a9c49e','#f2efcf']
+    }[kind]||['#e9d8ae','#c5b17b','#fff1d2'];
+    const ring=document.createElement('span');ring.className=`chess-impact-ring ${kind}`;square.appendChild(ring);
+    const ringAnim=ring.animate([
+      {opacity:0,transform:'scale(.42)'},
+      {opacity:kind==='land'?.72:.98,transform:'scale(.92)',offset:.28},
+      {opacity:0,transform:'scale(1.55)'}
+    ],{duration:kind==='mate'?760:kind==='check'?610:kind==='capture'?470:360,easing:'cubic-bezier(.16,.72,.24,1)'});
+    ringAnim.onfinish=()=>ring.remove();
+    const count=kind==='mate'?22:kind==='check'?16:kind==='capture'?14:kind==='promotion'?16:kind==='draw'?9:7;
+    const maxDistance=kind==='mate'?42:kind==='check'?34:kind==='capture'?30:kind==='promotion'?32:kind==='draw'?25:18;
+    for(let i=0;i<count;i++){
+      const particle=document.createElement('span');particle.className='chess-fx-particle';
+      const angle=(Math.PI*2*i/count)+(Math.random()-.5)*.24;
+      const distance=maxDistance*(.58+Math.random()*.55);
+      const dx=Math.cos(angle)*distance,dy=Math.sin(angle)*distance;
+      const size=(kind==='mate'?3.2:2.4)+Math.random()*2.2;
+      particle.style.width=`${size}px`;particle.style.height=`${size}px`;
+      particle.style.background=palette[i%palette.length];
+      particle.style.boxShadow=`0 0 7px ${palette[i%palette.length]}`;
+      square.appendChild(particle);
+      const duration=(kind==='mate'?620:kind==='check'?500:kind==='capture'?440:340)+Math.random()*130;
+      const anim=particle.animate([
+        {opacity:0,transform:'translate(-50%,-50%) scale(.25)'},
+        {opacity:.96,transform:'translate(-50%,-50%) scale(1)',offset:.18},
+        {opacity:.75,transform:`translate(calc(-50% + ${dx*.68}px),calc(-50% + ${dy*.68}px)) scale(.82)`,offset:.62},
+        {opacity:0,transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.12)`}
+      ],{duration,easing:'cubic-bezier(.12,.68,.26,1)',delay:Math.random()*42});
+      anim.onfinish=()=>particle.remove();
+    }
+    const effectClass=kind==='capture'?'fx-capture':kind==='land'?'fx-land':null;
+    if(effectClass)clearChessFxClass(square,effectClass,kind==='capture'?460:310);
+  }
+  function chessFxLayer(){
+    let layer=boardEl.querySelector('.chess-fx-layer');
+    if(!layer){layer=document.createElement('div');layer.className='chess-fx-layer';boardEl.appendChild(layer);}
+    return layer;
+  }
+  function spawnChessTrail(from,to,type,mover=1){
+    if(chessReducedMotion()||!window.Element||typeof Element.prototype.animate!=='function')return;
+    const width=boardEl.clientWidth,height=boardEl.clientHeight;if(!width||!height)return;
+    const layer=chessFxLayer();
+    const cellW=width/8,cellH=height/8;
+    const x1=((from&7)+.5)*cellW,y1=((from>>4)+.5)*cellH;
+    const x2=((to&7)+.5)*cellW,y2=((to>>4)+.5)*cellH;
+    const dx=x2-x1,dy=y2-y1,length=Math.max(1,Math.hypot(dx,dy));
+    const px=-dy/length,py=dx/length;
+    const count=({p:2,n:7,b:5,r:3,q:6,k:4})[type]||4;
+    const tint=mover===1?'rgba(246,231,193,.92)':'rgba(187,211,197,.92)';
+    for(let i=0;i<count;i++){
+      const progress=(i+1)/(count+1),offset=(Math.random()-.5)*cellW*.12;
+      const particle=document.createElement('span');particle.className='chess-trail-particle';
+      particle.style.left=`${x1+dx*progress+px*offset}px`;
+      particle.style.top=`${y1+dy*progress+py*offset}px`;
+      particle.style.background=tint;particle.style.boxShadow=`0 0 7px ${tint}`;
+      const size=2.2+Math.random()*2.1;particle.style.width=`${size}px`;particle.style.height=`${size}px`;
+      layer.appendChild(particle);
+      const anim=particle.animate([
+        {opacity:0,transform:'translate(-50%,-50%) scale(.2)'},
+        {opacity:.72,transform:'translate(-50%,-50%) scale(1)',offset:.35},
+        {opacity:0,transform:'translate(-50%,-50%) scale(.18)'}
+      ],{duration:250+Math.random()*100,easing:'ease-out',delay:i*16});
+      anim.onfinish=()=>particle.remove();
+    }
+  }
+  function animatePieceMove(from,to,type,variant='move',mover=1){
+    const source=chessSquare(from),target=chessSquare(to),image=target?.querySelector('.chess-piece');
+    if(!source||!target||!image||typeof image.animate!=='function'||chessReducedMotion())return;
     const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
     const dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top+a.height/2)-(b.top+b.height/2);
-    const reduceMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if(reduceMotion)return;
+    const fileDelta=(to&7)-(from&7),rankDelta=(to>>4)-(from>>4);
+    const turn=(fileDelta===0?1:(fileDelta>0?1:-1));
+    const tiltBase=-28;
     const base='translateZ(14px) rotateX(-28deg) translateY(-4px)';
-    const move=(x,y,z=14,rot=0,tilt=-28,scale=1)=>`translate(${x}px,${y}px) translateZ(${z}px) rotateX(${tilt}deg) rotateZ(${rot}deg) translateY(-4px) scale(${scale})`;
-    let lift=12,duration=330,rotation=0,midZ=23,tilt=-25;
+    // The piece is rendered in its destination square before animation starts.
+    // Therefore the transform must begin with the full source-to-destination offset
+    // and decay to zero. Using progress directly here reverses the first half of
+    // the motion (destination -> source -> destination), which looks like a throw.
+    const pose=(progress,lift=0,roll=0,twist=0,scale=1,sideShift=0)=>{
+      const remaining=1-progress;
+      const x=dx*remaining+(-dy/Math.max(1,Math.hypot(dx,dy)))*sideShift;
+      const y=dy*remaining-lift;
+      return `translate3d(${x}px,${y}px,${14+lift*.34}px) rotateX(${tiltBase+twist}deg) rotateZ(${roll}deg) translateY(-4px) scale(${scale})`;
+    };
+    const frame=(progress,lift,roll=0,twist=0,scale=1,sideShift=0,filter='brightness(1)')=>({transform:pose(progress,lift,roll,twist,scale,sideShift),filter});
+    let frames=[],duration=360,easing='cubic-bezier(.22,.78,.22,1)';
     switch(type){
-      case 'p': lift=17;duration=285;rotation=0;midZ=24;tilt=-22;break;
-      case 'n': lift=48;duration=445;rotation=11;midZ=43;tilt=-17;break;
-      case 'b': lift=19;duration=370;rotation=variant==='diagonal'?6:-5;midZ=28;tilt=-20;break;
-      case 'r': lift=4;duration=390;rotation=0;midZ=17;tilt=-28;break;
-      case 'q': lift=28;duration=405;rotation=variant==='diagonal'?8:-7;midZ=34;tilt=-18;break;
-      case 'k': lift=13;duration=430;rotation=variant==='castle'?0:-3;midZ=27;tilt=-21;break;
+      case 'p': // Pawn: short, distinct stepping hop with a soft landing.
+        duration=300;
+        frames=[
+          frame(0,0,0,0,.96,'0','brightness(.94)'),
+          {...frame(.30,9,turn*1.5,-2,1.015),'offset':.30},
+          {...frame(.67,12,-turn*1.2,1,1.025),'offset':.67},
+          {...frame(.92,2,0,0,1.055),'offset':.90},
+          {transform:base,filter:'brightness(1)'}
+        ];break;
+      case 'n': // Knight: unmistakable high arc and a small airborne twist.
+        duration=500;easing='cubic-bezier(.18,.72,.2,1)';
+        frames=[
+          frame(0,0,0,0,.94,'0','brightness(.92)'),
+          {...frame(.23,27,turn*10,turn*10,1.04,4),'offset':.24},
+          {...frame(.58,47,-turn*7,-turn*13,1.075,-5),'offset':.59},
+          {...frame(.90,13,turn*3,3,1.035),'offset':.88},
+          {transform:base,filter:'brightness(1)'}
+        ];break;
+      case 'b': // Bishop: smooth diagonal glide with a gentle side lean.
+        duration=410;easing='cubic-bezier(.3,.05,.22,1)';
+        frames=[
+          frame(0,0,0,0,.96,'0','brightness(.94)'),
+          {...frame(.36,13,turn*7,-5,1.025,5),'offset':.36},
+          {...frame(.72,18,-turn*4,3,1.035,-3),'offset':.72},
+          {...frame(.96,1,0,0,1.055),'offset':.92},
+          {transform:base,filter:'brightness(1)'}
+        ];break;
+      case 'r': // Rook: grounded, weighty slide and compression on landing.
+        duration=430;easing='cubic-bezier(.16,.72,.18,1)';
+        frames=[
+          frame(0,0,0,0,.98,'0','brightness(.92)'),
+          {...frame(.24,2,0,0,1.01),'offset':.24},
+          {...frame(.76,2,0,0,1.01),'offset':.72},
+          {...frame(.96,-3,0,0,1.09),'offset':.88},
+          {transform:base,filter:'brightness(1)'}
+        ];break;
+      case 'q': // Queen: elegant sweeping arc with a flowing turn.
+        duration=475;easing='cubic-bezier(.2,.8,.18,1)';
+        frames=[
+          frame(0,0,0,0,.94,'0','brightness(.93)'),
+          {...frame(.28,18,turn*7,-7,1.025,7),'offset':.28},
+          {...frame(.58,34,-turn*11,8,1.075,-7),'offset':.60},
+          {...frame(.88,13,turn*5,2,1.045,2),'offset':.87},
+          {transform:base,filter:'brightness(1)'}
+        ];break;
+      case 'k': // King: deliberate, measured rise and heavier landing.
+        duration=530;easing='cubic-bezier(.2,.7,.2,1)';
+        frames=[
+          frame(0,0,0,0,.97,'0','brightness(.94)'),
+          {...frame(.25,7,turn*1.5,-1,1.01),'offset':.26},
+          {...frame(.55,20,-turn*2,2,1.045),'offset':.57},
+          {...frame(.86,7,turn,0,1.075),'offset':.86},
+          {transform:base,filter:'brightness(1)'}
+        ];break;
     }
-    const offsetTransform=move(dx,dy,14,0,-28,.96);
-    const midpoint=move(dx*.48,dy*.48-lift,midZ,rotation,tilt,1.035);
+    if(variant==='castle')duration=Math.round(duration*.88);
     try{
       image.classList.add('is-moving');
-      const animation=image.animate([
-        {transform:offsetTransform,filter:'brightness(.92)'},
-        {transform:midpoint,filter:'brightness(1.08)',offset:.58},
-        {transform:base,filter:'brightness(1)'}
-      ],{duration,easing:type==='r'?'cubic-bezier(.18,.72,.24,1)':'cubic-bezier(.22,.78,.22,1)',fill:'none'});
+      const animation=image.animate(frames,{duration,easing,fill:'none'});
       animation.onfinish=()=>{
         image.classList.remove('is-moving');
         if(variant==='promotion'){
-          try{image.animate([{opacity:.58,transform:move(0,0,27,0,-20,.62)},{opacity:1,transform:base}],{duration:250,easing:'cubic-bezier(.2,.8,.2,1)'});}catch(_){/* optional flourish */}
+          try{image.animate([
+            {opacity:.68,transform:'translateZ(14px) rotateX(-28deg) translateY(-4px) scale(.72)',filter:'brightness(1.25) drop-shadow(0 0 10px rgba(240,209,139,.8))'},
+            {opacity:1,transform:'translateZ(28px) rotateX(-18deg) translateY(-8px) scale(1.14)',filter:'brightness(1.35) drop-shadow(0 0 18px rgba(240,209,139,.9))'},
+            {opacity:1,transform:base,filter:'brightness(1)'}
+          ],{duration:460,easing:'cubic-bezier(.16,.8,.2,1)'});}catch(_){/* optional promotion flourish */}
+          spawnChessImpact(to,'promotion',mover);
         }
       };
       animation.oncancel=()=>image.classList.remove('is-moving');
     }catch(_){image.classList.remove('is-moving');}
   }
-  function animateLastMove(record) {
+  function pulseChessBoard(kind){
+    const className=kind==='mate'?'fx-mate':'fx-check';
+    clearChessFxClass(boardEl,className,kind==='mate'?980:500);
+  }
+  function animateLastMove(record){
     if(!record)return;
-    const type=record.piece;
-    const toSquare=boardEl.querySelector(`[data-square="${record.to}"]`);
+    const type=record.piece,mover=record.mover||record.side||1;
+    const toSquare=chessSquare(record.to);
     const diagonal=(record.from&7)!==(record.to&7)&&(record.from>>4)!==(record.to>>4);
     const moveVariant=record.promotion?'promotion':(record.flag==='castle'?'castle':(diagonal?'diagonal':'move'));
-    animatePieceMove(record.from,record.to,type,moveVariant);
+    spawnChessTrail(record.from,record.to,type,mover);
+    animatePieceMove(record.from,record.to,type,moveVariant,mover);
+    if(record.captured&&record.captureSquare===record.to)spawnChessImpact(record.to,'capture',mover);
+    else{
+      spawnChessImpact(record.to,'land',mover);
+      if(record.captured)spawnChessImpact(record.captureSquare,'capture',mover);
+    }
     if(record.flag==='castle'){
       const rookFrom=record.to>record.from?record.from+3:record.from-4;
       const rookTo=record.to>record.from?record.from+1:record.from-1;
-      requestAnimationFrame(()=>animatePieceMove(rookFrom,rookTo,'r','castle'));
+      requestAnimationFrame(()=>{
+        animatePieceMove(rookFrom,rookTo,'r','castle',mover);
+        spawnChessTrail(rookFrom,rookTo,'r',mover);
+        spawnChessImpact(rookTo,'land',mover);
+      });
     }
-    if(record.givesCheck&&toSquare&&record.mate){toSquare.classList.add('mate-impact');}
+    if(record.givesCheck){
+      const checkedKing=Number.isInteger(record.checkSquare)&&record.checkSquare>=0?record.checkSquare:(record.mate?record.to:-1);
+      if(checkedKing>=0){
+        const kingSquare=chessSquare(checkedKing);
+        if(kingSquare)kingSquare.classList.add('check-impact');
+        spawnChessImpact(checkedKing,record.mate?'mate':'check',mover);
+      }
+      pulseChessBoard(record.mate?'mate':'check');
+    }else if(record.stalemate||record.draw){
+      spawnChessImpact(record.to,'draw',mover);
+    }
   }
   function renderBoard(s, moves, status) {
     const selectedMoves = game.selected >= 0 ? moves.filter(m => m[0] === game.selected) : [];
@@ -4348,22 +5015,28 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   function render() {
     if (!game.history.length) return;
     const s = game.history[game.history.length-1], moves = legalMoves(s), status = statusOf(game.history);
-    game.ended = status.done || !!game.claimed;
+    if(game.mode==='puzzle'&&!game.puzzleSolved&&game.puzzleStepIndex>=currentPuzzle().line.length)recordPuzzleCompletion();
+    game.ended = status.done || !!game.claimed || (game.mode==='puzzle'&&(game.puzzleSolved||game.puzzleLost));
     if (game.claimed) status.text = game.claimed;
     renderBoard(s,moves,status);
-    $('chessStatus').textContent = game.paused ? 'بازی متوقف شده' : game.thinking ? 'بات در حال فکر کردن…' : (game.claimed || status.text);
+    if(game.mode==='puzzle')updatePuzzleHud();
+    $('chessStatus').textContent = game.paused ? 'بازی متوقف شده' : game.thinking ? (game.mode==='puzzle'?'حریف در حال پاسخ دادن…':'بات در حال فکر کردن…') : (game.mode==='puzzle'?(game.puzzleFeedback||status.text):(game.claimed || status.text));
     $('chessMoveHistory').innerHTML = moveHistoryMarkup();
     $('chessBotCaptured').innerHTML = capturedMarkup(game.blackCaptured);
     $('chessHumanCaptured').innerHTML = capturedMarkup(game.whiteCaptured);
     bindPieceImageFallbacks($('chessBotCaptured'));
     bindPieceImageFallbacks($('chessHumanCaptured'));
-    $('chessClaimDraw').hidden = !(status.claim && s.t === 1 && !game.ended && !game.paused && !game.thinking);
+    $('chessClaimDraw').hidden = game.mode==='puzzle' || !(status.claim && s.t === 1 && !game.ended && !game.paused && !game.thinking);
     $('chessClaimDraw').textContent = status.claimReason ? `ادعای تساوی · ${status.claimReason}` : 'ادعای تساوی';
     setPauseOverlay();
     setResultOverlay({...status,done:game.ended,winner:game.claimed ? 0 : status.winner,text:game.claimed || status.text});
   }
   function makeMove(move, mover) {
     const s = game.history[game.history.length-1];
+    if(game.mode==='puzzle'){
+      const expected=currentPuzzle().line[game.puzzleStepIndex];
+      if(!expected||moveKey(move)!==expected){if(mover===1)registerPuzzleMistake(move?.[0]??-1,move?.[1]??-1);return false;}
+    }
     const legal = legalMoves(s).find(candidate => moveKey(candidate) === moveKey(move));
     if (!legal || game.ended) return false;
     const notation = formatMove(s,legal), captured = legal[3] === 'ep' ? (s.t === 1 ? 'p' : 'P') : s.b[legal[1]];
@@ -4377,15 +5050,23 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     const outcome=statusOf(game.history);
     const pieceType=s.b[legal[0]].toLowerCase();
     const captureSquare=legal[3]==='ep'?legal[1]+16*s.t:legal[1];
-    game.lastAnimation={from:legal[0],to:legal[1],piece:pieceType,captured:captured!=='.',captureSquare:captured!=='.'?captureSquare:-1,flag:legal[3]||'',promotion:legal[2]||'',givesCheck:isCheck(next),mate:outcome.done&&outcome.winner!==0,stalemate:outcome.done&&outcome.winner===0&&!isCheck(next)&&!legalMoves(next).length,draw:outcome.done&&outcome.winner===0};
+    const givesCheck=isCheck(next);
+    game.lastAnimation={from:legal[0],to:legal[1],piece:pieceType,mover,captured:captured!=='.',captureSquare:captured!=='.'?captureSquare:-1,flag:legal[3]||'',promotion:legal[2]||'',givesCheck,checkSquare:givesCheck?next.b.indexOf(next.t===1?'K':'k'):-1,mate:outcome.done&&outcome.winner!==0,stalemate:outcome.done&&outcome.winner===0&&!givesCheck&&!legalMoves(next).length,draw:outcome.done&&outcome.winner===0};
     if(game.soundEnabled){if(mover===1)window.SagsibilGameAudioUnlock?.();window.SagsibilChessSfx?.(pieceType,{capture:captured!=='.',castle:legal[3]==='castle',promotion:!!legal[2],check:game.lastAnimation.givesCheck,mate:game.lastAnimation.mate,stalemate:game.lastAnimation.stalemate,draw:game.lastAnimation.draw});}
     game.selected = -1;
     game.pendingPromotion = null;
     $('chessPromotionModal').hidden = true;
-    game.botPending = mover === 1;
-    game.thinking = !outcome.done && next.t === -1;
+    if(game.mode==='puzzle'){
+      game.puzzleStepIndex++;
+      game.puzzleFeedback=mover===1?'حرکت درست بود.':'حالا حرکت نهایی را پیدا کن.';
+      game.botPending=false;game.thinking=false;
+    }else{
+      game.botPending = mover === 1;
+      game.thinking = !outcome.done && next.t === -1;
+    }
     render();
-    if (!outcome.done && next.t === -1) scheduleBotMove(true);
+    if(game.mode==='puzzle'&&!game.puzzleSolved&&next.t===-1)schedulePuzzleReply();
+    else if(game.mode!=='puzzle'&&!outcome.done&&next.t===-1)scheduleBotMove(true);
     return true;
   }
   function handleSquare(index) {
@@ -4401,6 +5082,7 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
         return;
       }
       if (choices.length === 1) { makeMove(choices[0],1); return; }
+      if(side(s.b[index])!==1&&game.mode==='puzzle'){registerPuzzleMistake(game.selected,index);return;}
     }
     if (side(s.b[index]) === 1) {
       game.selected = game.selected === index ? -1 : index;
@@ -4418,15 +5100,18 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     if (!game.running || game.paused || game.ended || !game.botPending) return;
     game.thinking = true;
     if(!alreadyRendered)render();
+    const delay=game.difficulty==='hard'?95:game.difficulty==='easy'?55:75;
     game.botTimer = setTimeout(() => {
       game.botTimer = null;
       if (!game.running || game.paused || game.ended) { game.thinking = false; return; }
-      const s = game.history[game.history.length-1];
-      const move = chooseBotMove(s);
-      game.botPending = false;
-      if (move) makeMove(move,-1);
-      else { game.thinking = false; render(); }
-    },game.difficulty === 'hard' ? 820 : game.difficulty === 'easy' ? 360 : 560);
+      const s=game.history[game.history.length-1],historyLength=game.history.length;
+      requestChessBotMove(s).then(move=>{
+        if(!game.running||game.paused||game.ended||!game.botPending||game.history.length!==historyLength)return;
+        game.botPending=false;
+        if(move)makeMove(move,-1);
+        else{game.thinking=false;render();}
+      });
+    },delay);
   }
   function syncChessSoundButton() {
     const button=$('gameMusicButton');if(!button)return;
@@ -4443,7 +5128,8 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     return game.soundEnabled;
   }
   function resetGame() {
-    clearBotTimer();
+    clearBotTimer();clearPuzzleTimer();
+    if(game.mode==='puzzle'){loadPuzzleStage(game.puzzleStage);return;}
     game.lastAnimation=null;
     game.history = [parseFen(START_FEN)];
     game.moves = [];
@@ -4462,32 +5148,45 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
   }
   function start() {
     game.running = true;
+    game.mode='classic';
     game.difficultyChosen = false;
     page.classList.add('chess-mode','chess-selecting');
-    $('chessDifficultyScreen').hidden = false;
+    $('chessModeScreen').hidden = false;
+    $('chessDifficultyScreen').hidden = true;
     $('chessBotLevel').textContent = 'مهره‌های سیاه';
     $('chessBotState').textContent = 'حریف';
     bindPieceImageFallbacks($('chessDifficultyScreen'));
+    $('chessPuzzleEntryProgress').textContent=`${readPuzzleProgress().unlocked} از ${CHESS_PUZZLES.length} مرحله باز شده · امتیاز هر مرحله ۱۰۰`;
+    $('chessPuzzleHud').hidden=true;
+    $('chessNextPuzzleButton').hidden=true;
     syncChessSoundButton();
     resetGame();
-    $('chessDifficultyScreen').hidden = false;
+    $('chessModeScreen').hidden = false;
+    $('chessDifficultyScreen').hidden = true;
   }
   function stop() {
     clearBotTimer();
+    disposeChessSearchWorker();
     game.running = false;
     game.thinking = false;
     game.paused = false;
     game.botPending = false;
+    clearPuzzleTimer();
     $('chessPromotionModal').hidden = true;
     $('chessPauseOverlay').hidden = true;
     $('chessDifficultyScreen').hidden = true;
-    page.classList.remove('chess-mode','chess-selecting');
+    $('chessModeScreen').hidden = true;
+    $('chessPuzzleHud').hidden=true;
+    page.classList.remove('chess-mode','chess-selecting','chess-puzzle-mode');
     window.SagsibilGameMusicButtonSync?.();
   }
   function restart() {
     if (!game.running) game.running = true;
+    if(game.mode==='puzzle'&&game.puzzleLost){loadPuzzleStage(0);return;}
+    if(game.mode==='puzzle'){loadPuzzleStage(game.puzzleStage);return;}
     if (!game.difficultyChosen) {
-      $('chessDifficultyScreen').hidden = false;
+      $('chessModeScreen').hidden = false;
+      $('chessDifficultyScreen').hidden = true;
       page.classList.add('chess-selecting');
       return;
     }
@@ -4497,8 +5196,10 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     if (!game.running || !game.difficultyChosen || game.ended) return false;
     game.paused = !game.paused;
     if (game.paused) {
-      clearBotTimer();
+      clearBotTimer();clearPuzzleTimer();
       game.thinking = false;
+    } else if(game.mode==='puzzle'&&game.history[game.history.length-1].t===-1){
+      schedulePuzzleReply();
     } else if (game.botPending && game.history[game.history.length-1].t === -1) {
       scheduleBotMove();
     }
@@ -4514,6 +5215,10 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     render();
   }
 
+  $('chessModeScreen').addEventListener('click',event => {
+    const option=event.target.closest('[data-chess-mode]');
+    if(option)selectChessMode(option.dataset.chessMode);
+  });
   $('chessDifficultyScreen').addEventListener('click',event => {
     const option = event.target.closest('[data-chess-difficulty]');
     if (!option) return;
@@ -4530,12 +5235,21 @@ function respawnPlayer(){const p=g.snakes.find(s=>s.isPlayer);if(p&&!p.alive)p.r
     const move = game.pendingPromotion.find(candidate => candidate[2] === button.dataset.promotion);
     if (move) makeMove(move,1);
   });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      if(game.botTimer||chessSearchPending){clearBotTimer();game.thinking=false;}
+      disposeChessSearchWorker();
+    }else if(game.running&&!game.paused&&!game.ended&&game.botPending&&game.history[game.history.length-1]?.t===-1){
+      scheduleBotMove();
+    }
+  });
   $('chessClaimDraw').addEventListener('click',claimDraw);
   $('chessResumeButton').addEventListener('click',() => {
     const pauseButton = document.getElementById('gamePauseButton');
     if (game.paused && pauseButton) pauseButton.click();
   });
   $('chessRestartResultButton').addEventListener('click',restart);
+  $('chessNextPuzzleButton').addEventListener('click',()=>{if(game.mode==='puzzle'&&game.puzzleStage<CHESS_PUZZLES.length-1)loadPuzzleStage(game.puzzleStage+1);});
   $('chessBackResultButton').addEventListener('click',() => { const back = document.getElementById('gameBackButton'); if (back) back.click(); });
   function resize() { /* CSS perspective scales with the viewport; no canvas buffer is needed. */ }
   window.SagsibilChess = {start,stop,restart,togglePause,toggleSound,resize};
